@@ -5963,7 +5963,7 @@ async function blsRun(t,f0,prog){const f=flatten(t,f0,1.0),n=t.length,T0=t[0],sp
   const check=k=>{const P=per[k],[bi,bw,NB]=info[k],tc=T0+((bi+bw/2)/NB)*P,dur=bw/NB*P,E=new Map();let s=0,c=0;
     for(let i=0;i<n;i++){const e=Math.round((t[i]-tc)/P);if(Math.abs(t[i]-tc-e*P)<dur/2){s+=y[i];c++;const v=E.get(e)||[0,0];v[0]+=y[i];v[1]++;E.set(e,v);}}
     const ep=[...E.values()].filter(v=>v[1]>=2),tot=ep.reduce((a,v)=>a+v[0],0);if(ep.length<2||tot>=0)return null;const L=ep.map(v=>v[0]).sort((a,b)=>a-b),top1=L[0]/tot,top2=(L[0]+(L[1]||0))/tot;
-    const snr=c?(-s/c)/(sig/Math.sqrt(c)):0;return snr>=5&&(top2<0.5||(ep.length<=3&&top1<0.7))?{snr:snr}:null;};
+    const snr=c?(-s/c)/(sig/Math.sqrt(c)):0;const ne=ep.length,dom=ne<=3?top1<0.7:ne<=5?(top1<0.55&&top2<0.8):top2<0.6;return snr>=5&&dom?{snr:snr}:null;};
   let kb=-1;for(const k of peaks.slice(0,60)){if(check(k)){kb=k;break;}}if(kb<0){kb=0;for(let k=1;k<NP;k++)if(sde[k]>sde[kb])kb=k;}
   const kb0=kb;const lr=Math.log(pMax/pMin)/(NP-1);{/* la vraie période porte le creux le plus fort parmi ses multiples */let bk=kb;for(let m=2;m<=12;m++){const c2=Math.round(kb0+Math.log(m)/lr);if(c2>=NP-2)break;let k2=c2;for(let j=c2-6;j<=c2+6;j++)if(j>=0&&j<NP&&pow[j]>pow[k2])k2=j;if(pow[k2]>1.25*pow[bk]&&check(k2))bk=k2;}kb=bk;}
   const near=(P0)=>{let k=0,bd=1e9;for(let j=0;j<NP;j++){const d=Math.abs(Math.log(per[j]/P0));if(d<bd){bd=d;k=j;}}let k2=k;for(let j=k-6;j<=k+6;j++)if(j>=0&&j<NP&&pow[j]>pow[k2])k2=j;return bd<0.02?k2:-1;};
@@ -5975,7 +5975,7 @@ async function blsRun(t,f0,prog){const f=flatten(t,f0,1.0),n=t.length,T0=t[0],sp
   const out=co?so/co:1,depth=ci?out-si/ci:0,dOdd=odd[1]?out-odd[0]/odd[1]:null,dEven=even[1]?out-even[0]/even[1]:null,dSec=sec[1]?out-sec[0]/sec[1]:null;
   const eO=odd[1]?sig/Math.sqrt(odd[1]):1,eE=even[1]?sig/Math.sqrt(even[1]):1,eS=sec[1]?sig/Math.sqrt(sec[1]):1;
   const snrF=ci?depth/(sig/Math.sqrt(ci)):0,sdeF=Math.max(sde[kb],sde[kb0]),passed=!!check(kb);
-  return{kb:kb,ok:eps.size>=2&&passed&&((sdeF>=7&&snrF>=10)||(sdeF>=9&&snrF>=7)||snrF>=30),per:per,sde:sde,P:P,tc:tc0,dur:dur,depth:depth,snr:snrF,nTr:eps.size,sdeMax:sdeF,dOdd:dOdd,dEven:dEven,oeSig:(dOdd!=null&&dEven!=null)?Math.abs(dOdd-dEven)/Math.hypot(eO,eE):null,dSec:dSec,secSig:dSec!=null?dSec/eS:null,sig:sig,span:span,fd:f}};
+  return{kb:kb,ok:eps.size>=2&&passed&&((sdeF>=7&&snrF>=10)||(sdeF>=9&&snrF>=7)||snrF>=30||(sdeF>=4.5&&snrF>=14)),per:per,sde:sde,P:P,tc:tc0,dur:dur,depth:depth,snr:snrF,nTr:eps.size,sdeMax:sdeF,dOdd:dOdd,dEven:dEven,oeSig:(dOdd!=null&&dEven!=null)?Math.abs(dOdd-dEven)/Math.hypot(eO,eE):null,dSec:dSec,secSig:dSec!=null?dSec/eS:null,sig:sig,span:span,fd:f}};
   /* correction d'alias : creux identique à mi-phase => période/2 ; un passage sur deux vide => période×2 */
   let r=meas(kb);for(let it=0;it<3;it++){let k2=-1;let half=false;if(r.dSec!=null&&r.secSig>3&&r.dSec>0.4*r.depth&&r.dSec<1.6*r.depth){k2=near(r.P/2);half=true;}else if(r.dOdd!=null&&r.dEven!=null&&r.oeSig>4&&Math.min(r.dOdd,r.dEven)<0.3*Math.max(r.dOdd,r.dEven))k2=near(r.P*2);if(k2<0||k2===r.kb)break;const r2=meas(k2);if(r2.nTr<2)break;if(half&&r2.oeSig!=null&&r2.oeSig>5&&Math.min(r2.dOdd,r2.dEven)<0.75*Math.max(r2.dOdd,r2.dEven))break;r=r2;}
   /* affinage : la grille de recherche est trop large pour bien superposer des dizaines de passages */
