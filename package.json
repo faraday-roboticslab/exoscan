@@ -1,11 +1,13 @@
 {
   "name": "exoscan",
-  "version": "4.11.2",
+  "version": "4.11.3",
   "private": true,
   "description": "Exoscan : chasseur de planètes dans les courbes de lumière TESS (NASA)",
   "type": "module",
   "dependencies": {
     "@vercel/blob": "^2.0.0",
     "@vercel/functions": "^2.0.0"
-  }
+  },
+  "author": "William Elong (Faraday Lab)",
+  "license": "UNLICENSED"
 }
