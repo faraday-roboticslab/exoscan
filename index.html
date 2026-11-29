@@ -222,6 +222,47 @@ main{padding:22px 24px 56px}
 @media (max-width:640px){.hero{padding:40px 14px 30px;border-radius:22px}.hero p{font-size:15px}#pv3d{min-height:340px;height:56vh}#pvDock button{padding:7px 10px}main{padding:12px 12px 40px}}
 @media (prefers-reduced-motion:reduce){.hero::before,.hudchip.live{animation:none}}
 </style>
+<style id="exo41">
+.hero::before{opacity:.5;width:420px;height:420px;right:-210px;top:-235px}
+.hero h1 .a{background:linear-gradient(90deg,#ffe2a8,#ffc4a0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 14px rgba(0,0,0,.7))}
+.hero h1 .c{filter:drop-shadow(0 2px 14px rgba(0,0,0,.55))}
+.hero .cta{align-items:center}
+.hero .cta .hero-main{font-size:19px;padding:17px 30px;border-radius:16px;order:0;box-shadow:0 14px 40px -12px rgba(94,231,255,.75)}
+.hero .cta .side{opacity:.92}
+.hero-hint{margin:14px auto 0;max-width:620px;color:var(--mut);font-size:14px}
+#homeStats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+#homeStats .st{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:8px 14px;min-width:110px}
+#homeStats .st b{display:block;font-size:22px}#homeStats .st small{color:var(--mut)}
+.tctl{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+#btnTheme{margin:6px 6px 0;justify-content:center}
+.nextbox{margin-bottom:12px}.nextbox ol{margin:6px 0 8px 18px;padding:0}.nextbox .row{display:flex;gap:8px;flex-wrap:wrap}
+#blsOut .chart{height:220px;margin-top:8px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}.kv div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.kv small{display:block;color:var(--mut)}.kv b{font-size:17px}
+#ctoiTxt{width:100%;min-height:170px;margin-top:8px;background:var(--bg2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:12.5px/1.45 ui-monospace,Menlo,monospace}
+.okline{color:var(--ok)}.badline{color:var(--red)}
+html[data-theme=light]{--bg:#eef2fa;--bg2:#ffffff;--card:#ffffff;--card2:#f2f5fc;--line:rgba(30,50,120,.15);--txt:#0c1330;--mut:#4b5677;--cy:#0577b5;--vi:#6a46d6;--am:#b55d07;--red:#c0314a;--ok:#0d7a47;--glass:linear-gradient(180deg,#ffffff,#f6f8fe)}
+html[data-theme=light] body{background:radial-gradient(1100px 620px at 82% -12%,rgba(120,100,255,.10),transparent 60%),radial-gradient(900px 560px at -8% 108%,rgba(30,170,210,.10),transparent 60%),#eef2fa;color:var(--txt)}
+html[data-theme=light] header{background:rgba(255,255,255,.88)}
+html[data-theme=light] .brand b{background:linear-gradient(90deg,#141c4a,#3b4fb8 70%,#6a46d6);-webkit-background-clip:text;background-clip:text}
+html[data-theme=light] nav button{color:#3b4566}
+html[data-theme=light] nav button[aria-selected=true]{color:#0c1330;background:linear-gradient(90deg,rgba(5,119,181,.12),rgba(106,70,214,.08))}
+html[data-theme=light] nav button i,html[data-theme=light] nav button span{background:rgba(20,40,100,.07)}
+html[data-theme=light] .btn:not(.primary):not(.amber){background:#fff;color:var(--txt);box-shadow:0 2px 8px -4px rgba(20,40,100,.25)}
+html[data-theme=light] .btn.primary{color:#04101f}
+html[data-theme=light] .card,html[data-theme=light] .disc,html[data-theme=light] #quickBar{box-shadow:0 10px 30px -18px rgba(20,40,100,.28)}
+html[data-theme=light] .hero{background:linear-gradient(180deg,#ffffff,#f5f7fe)}
+html[data-theme=light] .hero::before{opacity:.28}
+html[data-theme=light] .hero h1 span:first-child{color:#0c1330}
+html[data-theme=light] .hero h1 .c{background:linear-gradient(90deg,#0577b5,#3b5fd8);-webkit-background-clip:text;background-clip:text;filter:none}
+html[data-theme=light] .hero h1 .a{background:linear-gradient(90deg,#b84a08,#c8321c);-webkit-background-clip:text;background-clip:text;filter:none}
+html[data-theme=light] .hero p{color:#3d4668}
+html[data-theme=light] .seg button.on{color:#0c1330}
+html[data-theme=light] select option{background:#fff;color:#0c1330}
+html[data-theme=light] #toast{background:rgba(255,255,255,.96);color:#0c1330}
+html[data-theme=light] .tbox{background:#fff}
+html[data-theme=light] .chart .tip,html[data-theme=light] #pvWrap{color:#eef1ff}
+html[data-theme=light] table th{color:#3b4566}
+</style>
 </head>
 <body>
 <header>
@@ -238,7 +279,8 @@ main{padding:22px 24px 56px}
     <button role="tab" data-tab="settings" aria-selected="false"><i>⚙</i>Réglages</button>
     <button role="tab" data-tab="learn" aria-selected="false"><i>🎓</i>Apprendre</button>
   </nav>
-  <div class="sidefoot">Exoscan v<span id="verSide"></span><br>Courbes de lumière TESS, NASA/MAST. Détection locale dans ton navigateur.</div>
+  <button class="btn small" id="btnTheme" title="Raccourci : T">☀️ Mode jour</button>
+  <div class="sidefoot">Exoscan v<span id="verSide"></span><br>Courbes de lumière TESS, NASA/MAST. Détection locale dans ton navigateur.<br>Raccourcis clavier : touche <b>?</b></div>
 </header>
 <main>
 <section id="tab-hunt">
@@ -246,10 +288,12 @@ main{padding:22px 24px 56px}
     <h1><span>Observe une étoile.</span><span class="c">Repère une baisse de lumière.</span><span class="a">Découvre ce qui pourrait l'expliquer.</span></h1>
     <p>Quand une planète passe devant son étoile, la lumière baisse un tout petit peu. Cet observatoire cherche ces baisses dans les mesures du télescope spatial TESS, directement sur ton ordinateur.</p>
     <div class="cta">
-      <button class="btn big primary" id="btnDemo">▶ Jouer avec une démo</button>
-      <button class="btn big" id="btnImportHero">📂 Importer des données NASA</button>
-      <button class="btn big amber" id="btnHomeArchive">🛰 Explorer l'archive NASA</button>
+      <button class="btn big side" id="btnImportHero">📂 Importer un fichier</button>
+      <button class="btn big primary hero-main" id="btnHomeArchive">🛰 Explorer l'archive NASA</button>
+      <button class="btn big side" id="btnDemo">▶ Démo guidée</button>
     </div>
+    <div class="hero-hint">👉 <b>Par où commencer ?</b> Clique sur « Explorer l'archive NASA », choisis une étoile ou laisse le hasard choisir : Exoscan télécharge ses mesures et cherche les planètes à ta place.</div>
+    <div id="homeStats"></div>
     <div style="margin-top:12px"><button class="btn hidden" id="btnInstall">🖥 Installer l'app sur mon ordinateur</button></div>
     <div id="homeRecent" class="hidden"></div>
     <button class="linkbtn" id="btnTutoHome">Voir le didacticiel (90 secondes)</button>
@@ -257,9 +301,9 @@ main{padding:22px 24px 56px}
   <div id="quickBar" class="hidden" role="toolbar" aria-label="Actions rapides">
     <button class="btn small" id="qHome">🏠 Accueil</button>
     <button class="btn small" id="qRescan">🔄 Relancer l'analyse</button>
-    <button class="btn small primary" id="qNew">🎲 Nouveau fichier NASA en un clic</button>
+    <button class="btn small primary" id="qNew" title="Raccourci : N">🎲 Autre étoile au hasard</button><button class="btn small" id="qFind">🔎 Choisir une autre étoile</button>
     <button class="btn small" id="qSector">🛰 Autre secteur de cette étoile</button>
-    <button class="btn small" id="qWatch">👁 Suivre cette étoile</button>
+    <button class="btn small" id="qShare">🔗 Copier le lien</button><button class="btn small" id="qWatch">👁 Suivre cette étoile</button>
     <button class="btn small" id="qHist">🕘 Historique</button>
     <button class="btn small" id="qImport">📂 Importer un fichier</button>
     <span id="qMsg" class="note grow"></span>
@@ -313,7 +357,7 @@ main{padding:22px 24px 56px}
           <div class="seg" role="group" aria-label="Type de flux"><button id="mNorm" class="on">Lumière normalisée</button><button id="mRaw">Flux original</button></div>
           <label id="sapWrap" class="chip" style="cursor:pointer"><input type="checkbox" id="chkSap"> Comparer au flux brut</label>
           <span class="sp"></span>
-          <button class="btn small" id="zIn" title="Zoomer">＋</button><button class="btn small" id="zOut" title="Dézoomer">－</button><button class="btn small" id="zL" title="Vers la gauche">◀</button><button class="btn small" id="zR" title="Vers la droite">▶</button><button class="btn small" id="zReset">⟲ Vue complète</button>
+          <button class="btn small" id="zIn" title="Zoomer">＋</button><button class="btn small" id="zOut" title="Dézoomer">－</button><button class="btn small" id="zL" title="Vers la gauche">◀</button><button class="btn small" id="zR" title="Vers la droite">▶</button><button class="btn small" id="zReset">⟲ Vue complète</button><button class="btn small" id="btnPng" title="Enregistrer le graphique en image">📷 Image</button>
         </div>
         <div id="mainChart" class="chart" aria-label="Courbe de lumière"></div>
         <div class="legend" id="legend"></div>
@@ -338,6 +382,10 @@ main{padding:22px 24px 56px}
           <div class="note" style="margin-top:6px">Aucune période n'est supposée : chaque baisse est comparée au niveau de lumière juste avant et juste après. Les trous ne sont jamais comblés.</div>
         </details>
         <div id="scanOut" style="margin-top:10px"><div class="empty">Lance le scan pour chercher des baisses de lumière isolées.</div></div>
+      </div>
+      <div class="card" id="perCard">
+        <div class="scanbar"><button class="btn amber" id="btnBls" title="Raccourci : P">〰 Chercher une période</button><span id="blsTxt" class="note">Si une planète passe plusieurs fois pendant ce secteur, Exoscan trouve son année (sa période), replie la courbe et vérifie qu'il ne s'agit pas de deux étoiles qui s'éclipsent.</span></div>
+        <div id="blsOut"></div>
       </div>
     </div>
     <aside class="card" id="detail"><div class="empty">Après le scan, clique sur un signal pour l'examiner ici.</div></aside>
@@ -4729,7 +4777,7 @@ three/build/three.module.js:
 </script>
 <script>
 'use strict';
-const VERSION='4.0.0';
+const VERSION='4.1.0';
 /* ====================== CŒUR DE CALCUL (partagé avec le Web Worker) ====================== */
 function coreFactory(){
   function median(arr){const a=Float64Array.from(arr).sort();const n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):NaN;}
@@ -5135,7 +5183,7 @@ async function loadFile(file){showErr('');try{const lc=await readFile(file);setL
 function setLC(lc){
   let prep;try{prep=prepare(lc,$('pMask').value);}catch(err){showErr(err.message);return false;}
   showErr('');S.lc=lc;S.prep=prep;S.scan=null;S.sel=null;S.star=null;S.sap=false;$('chkSap').checked=false;
-  $('home').classList.add('hidden');$('quickBar').classList.remove('hidden');$('qSector').classList.toggle('hidden',!lc.meta.tic||lc.simulated);$('dropEmpty').classList.add('hidden');$('dropInfo').classList.remove('hidden');$('work').classList.remove('hidden');
+  $('home').classList.add('hidden');$('quickBar').classList.remove('hidden');$('qSector').classList.toggle('hidden',!lc.meta.tic||lc.simulated);$('qShare').classList.toggle('hidden',!lc.meta.tic||lc.simulated);S.bls=null;if($('blsOut'))$('blsOut').innerHTML='';$('dropEmpty').classList.add('hidden');$('dropInfo').classList.remove('hidden');$('work').classList.remove('hidden');
   renderInfo();$('sapWrap').classList.toggle('hidden',!lc.sap);
   $('scanOut').innerHTML='<div class="empty">Lance le scan pour chercher des baisses de lumière isolées.</div>';$('detail').innerHTML='<div class="empty">Après le scan, clique sur un signal pour l\'examiner ici.</div>';
   $('expCsv').classList.add('hidden');$('expJson').classList.add('hidden');$('progTxt').textContent='';
@@ -5288,7 +5336,7 @@ function tutoOpen(){T.step=0;$('tuto').classList.remove('hidden');tutoRender();}
 function tutoClose(toImport){cancelAnimationFrame(T.raf);$('tuto').classList.add('hidden');try{localStorage.setItem('tth.tuto','1');}catch(e){}
   if(toImport){showTab('hunt');const d=$('drop');d.scrollIntoView({behavior:'smooth',block:'center'});d.classList.remove('pulse');void d.offsetWidth;d.classList.add('pulse');}}
 function tutoRender(){cancelAnimationFrame(T.raf);const b=$('tBody'),s=T.step;document.querySelectorAll('#tDots i').forEach((d,i)=>d.classList.toggle('on',i<=s));$('tNum').textContent='Étape '+(s+1)+' sur 4';$('tPrev').style.visibility=s?'visible':'hidden';$('tNext').textContent=s===3?'📂 Ouvrir l\'import':'Suivant →';
-  if(s===0){b.innerHTML='<div class="tlead">On ne voit pas la planète. On mesure la petite ombre qu\'elle laisse en passant.</div><canvas id="tAnim"></canvas><div class="note" style="margin-top:6px">En haut : l\'étoile et sa planète (animation). En bas : la lumière mesurée au même moment.</div>';tutoAnim();}
+  if(s===0){b.innerHTML='<div class="tlead">On ne voit pas la planète. On mesure la petite ombre qu\'elle laisse en passant.</div><canvas id="tAnim"></canvas><div class="note" style="margin-top:6px">En haut : l\'étoile et sa planète (animation). En bas : la lumière mesurée au même moment.</div><div class="tctl"><button class="btn small" id="tPause">⏸ Pause</button><button class="btn small" id="tSlow">🐢 Plus lent</button><button class="btn small" id="tFast">🐇 Plus vite</button></div>';T.ph=0;T.last=0;tutoAnim();tutoCtl();}
   else if(s===1){b.innerHTML='<div class="tlead">À toi : clique sur le creux dans la courbe.</div><div id="tC1" class="chart" style="height:230px"></div><div class="tres" id="tR1">Chaque point est une mesure de la lumière de l\'étoile. Cherche l\'endroit où la courbe plonge.</div>';
     const c=tutoCurve('transit',7);T.c1=new Chart($('tC1'),{noZoom:true,onClick:t=>{const r=$('tR1');if(Math.abs(t-5)<1.1){r.innerHTML='✅ <b>Bien vu !</b> <b>Durée</b> : la baisse dure environ 1 jour et demi, le temps que la planète traverse le disque de l\'étoile. <b>Profondeur</b> : la lumière baisse de 0,6 %, comme si on éteignait 1 ampoule sur 170. Plus la planète est grosse, plus le creux est profond.';r.dataset.ok='1';T.c1.d.bands=[{t0:4.2,t1:5.8,fill:'#3fd9f730',label:'le creux'}];T.c1.render();}else r.innerHTML='Pas tout à fait : ici la lumière reste à son niveau habituel. Cherche l\'endroit où les points descendent tous ensemble.';}});
     T.c1.set({series:[{t:c.t,y:c.y,color:'#dbe7ff',r:2.4}],xl:'Temps (jours)',yl:'Lumière',fmtY:(v,d)=>nf(v,3),fmtTip:(s2,i)=>'Jour '+nf(s2.t[i],2)+' · lumière '+nf(s2.y[i],4)});}
@@ -5301,7 +5349,7 @@ function tutoRender(){cancelAnimationFrame(T.raf);const b=$('tBody'),s=T.step;do
 }
 function tutoAnim(){const cv=$('tAnim'),t0=performance.now();
   const frame=now=>{if(!cv.isConnected)return;const W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr;}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
-    const ph=((now-t0)/7000)%1,top=H*0.56,cx=W/2,cy=top/2,Rs=Math.min(top*0.36,W*0.16),Rp=Rs*0.2;
+    const ph=tutoPh(now),top=H*0.56,cx=W/2,cy=top/2,Rs=Math.min(top*0.36,W*0.16),Rp=Rs*0.2;
     const R=rng(3);for(let i=0;i<50;i++){g.fillStyle='rgba(255,255,255,'+(0.2+0.5*R.u())+')';g.fillRect(R.u()*W,R.u()*top,1.3,1.3);}
     const gr=g.createRadialGradient(cx-Rs*0.25,cy-Rs*0.25,Rs*0.1,cx,cy,Rs);gr.addColorStop(0,'#fff6c8');gr.addColorStop(0.7,'#ffd66b');gr.addColorStop(1,'#f0962a');g.shadowColor='#ffcf5a';g.shadowBlur=30;g.fillStyle=gr;g.beginPath();g.arc(cx,cy,Rs,0,7);g.fill();g.shadowBlur=0;
     const span=Rs*3.4,px=cx-span+ph*2*span,py=cy+Rs*0.15;g.fillStyle='#050a1e';g.beginPath();g.arc(px,py,Rp,0,7);g.fill();g.strokeStyle='#3fd9f7';g.lineWidth=1.5;g.stroke();
@@ -5375,7 +5423,7 @@ async function exLoad(row){if(S.exBusy)return;exBusy(true);const name=String(row
   try{const f=await NET.file(MASTDL+row.dataURL,name);const lc=parseFits(f.buf,name);lc.sourceUrl=MASTDL+row.dataURL;if(setLC(lc)){exMsg('✓ Chargé : TIC '+row.target_name+', secteur '+row.sequence_number+(f.saved?'. Fichier enregistré dans le dossier TESS-donnees-NASA de ton bureau.':'.'));showTab('hunt');window.scrollTo(0,0);if(S.lc===lc&&!S.scan&&!S.busy)setTimeout(scan,50);}}
   catch(err){exMsg(err instanceof UserError?err.message:NET.why(err),true);}exBusy(false);}
 function exRender(tic,rows){const box=$('exRes');box.innerHTML='';if(!rows.length){exMsg('Aucune courbe de lumière TESS à 2 minutes ou plein champ trouvée pour TIC '+tic+'.',true);return;}
-  exMsg('TIC '+tic+' : '+rows.length+' secteur'+(rows.length>1?'s':'')+' disponible'+(rows.length>1?'s':'')+'. Chaque secteur est un nouveau pan de données d\'environ 27 jours.');
+  S.exTic=tic;S.exRows=rows;exMsg('TIC '+tic+' : '+rows.length+' secteur'+(rows.length>1?'s':'')+' disponible'+(rows.length>1?'s':'')+'. Chaque secteur est un nouveau pan de données d\'environ 27 jours.');
   if(rows.length>1){const a=document.createElement('div');a.className='exrow';const ba=document.createElement('button');ba.className='btn amber';ba.textContent='🔁 Scanner les '+rows.length+' secteurs et chercher un signal qui revient';ba.onclick=()=>exAll(tic,rows);a.append(ba);box.append(a);}
   rows.forEach(r=>{const d=document.createElement('div');d.className='exrow';const sp=document.createElement('span');sp.style.flex='1';sp.textContent='Secteur '+r.sequence_number+' · '+(r.obs_collection==='HLSP'?'TESS-SPOC (plein champ)':'SPOC')+' · une mesure toutes les '+(r.t_exptime>=60?nf(r.t_exptime/60,0)+' min':nf(r.t_exptime,0)+' s');const b=document.createElement('button');b.className='btn small primary';b.textContent='Télécharger et charger';b.onclick=()=>exLoad(r);d.append(sp,b);box.append(d);});}
 function exFilter(data){const by={};(data||[]).forEach(r=>{const u=String(r.dataURL||'');const spoc=r.obs_collection==='TESS'&&/-s_lc\.fits$/.test(u),hl=r.obs_collection==='HLSP'&&/hlsp_tess-spoc_.*_lc\.fits$/.test(u);if(!spoc&&!hl)return;const k=r.sequence_number;if(!by[k]||(spoc&&by[k].obs_collection!=='TESS'))by[k]=r;});return Object.keys(by).map(Number).sort((a,b)=>a-b).map(k=>by[k]);}
@@ -5408,7 +5456,7 @@ function recurrence(items){const C=[];items.forEach(it=>it.evs.filter(e=>e.kind=
     const sc=uniq.length*1000+a.e.score;if(!best||sc>best.sc)best={sc:sc,m:uniq};});
   if(!best||best.m.length<2)return null;const m=best.m,gaps=[];for(let i=1;i<m.length;i++)gaps.push(m[i].e.tCenter-m[i-1].e.tCenter);
   return{members:m,gaps:gaps,pMax:Math.min.apply(null,gaps),nPlan:m.filter(x=>x.e.verdict.code==='planete').length};}
-function renderMulti(title,items,rec,extra){const box=$('msBox');let h='<div class="disc" style="margin-top:12px"><b>'+esc(title)+'</b>';
+function renderMulti(title,items,rec,extra,tic){const box=$('msBox');let h='<div class="disc" style="margin-top:12px"><b>'+esc(title)+'</b>'+(tic&&rec?'<div id="msCat" style="margin-top:8px"><div class="note">Comparaison avec les catalogues NASA…</div></div>':'');
   if(rec){const strong=rec.nPlan>=2;h+='<div class="'+(strong?'disc new':'disc known')+'" style="margin:8px 0"><b>'+(strong?'🪐🔁 Planète très probable : le même signal revient dans '+rec.members.length+' passages.':'🔁 Un signal semblable revient dans '+rec.members.length+' passages : à examiner de près.')+'</b><div>Passages aux jours BTJD '+rec.members.map(x=>nf(x.e.tCenter,2)+' (secteur '+x.it.sector+')').join(', ')+'. Écart'+(rec.gaps.length>1?'s':'')+' : '+rec.gaps.map(g=>nf(g,2)+' j').join(', ')+'. Si c\'est une planète, sa période est au plus de '+nf(rec.pMax,2)+' jours (ou ce temps divisé par un nombre entier). Un second passage compatible est le meilleur indice qu\'on puisse tirer des courbes seules ; il reste à confirmer par la communauté (ExoFOP-TESS).</div></div>';}
   else if(extra!=='hunt')h+='<div class="note" style="margin:8px 0">Aucun signal de même profondeur et de même durée ne revient dans les secteurs analysés.</div>';
   h+='<div class="exres">';items.forEach((it,i)=>{if(it.err){h+='<div class="exrow"><span style="flex:1">Secteur '+esc(it.sector)+' : '+esc(it.err)+'</span></div>';return;}const e=bestOf(it);
@@ -5418,7 +5466,7 @@ async function exAll(tic,rows){if(S.exBusy)return;S.exStop=false;exBusy(true);co
   for(let i=0;i<rows.length&&!S.exStop;i++){exMsg('Secteur '+rows[i].sequence_number+' ('+(i+1)+'/'+rows.length+') : téléchargement et analyse…');
     try{items.push(await sectorScan(rows[i],'multi-secteurs'));}catch(err){items.push({sector:rows[i].sequence_number,err:err instanceof UserError?err.message:NET.why(err)});if(/Internet|Accès refusé/.test(String(err&&err.message||''))||!NET.ok())break;}}
   const ok=items.filter(x=>!x.err);exMsg('✓ '+ok.length+' secteur'+(ok.length>1?'s':'')+' analysé'+(ok.length>1?'s':'')+' pour TIC '+tic+'.');
-  renderMulti('Bilan sur '+ok.length+' secteurs de TIC '+tic,items,recurrence(ok));exBusy(false);}
+  const rec=recurrence(ok);renderMulti('Bilan sur '+ok.length+' secteurs de TIC '+tic,items,rec,null,tic);exBusy(false);multiCat(tic,rec);}
 async function exHunt(n){if(S.exBusy)return;S.exStop=false;exBusy(true);$('exRes').innerHTML='';const items=[];$('msBox').innerHTML='<div class="disc">Chasse automatique… <button class="btn small" id="btnStop">Arrêter</button></div>';$('btnStop').onclick=()=>{S.exStop=true;};
   for(let i=0;i<n&&!S.exStop;i++){try{const row=await pickRandom();exMsg('Étoile '+(i+1)+'/'+n+' : TIC '+row.target_name+', analyse en cours…');items.push(await sectorScan(row,'chasse auto'));}catch(err){exMsg(err instanceof UserError?err.message:NET.why(err),true);if(!NET.ok())break;}
     items.sort((a,b)=>(a.err?9:PRIO[(bestOf(a)||{verdict:{code:'insuffisant'}}).verdict.code])-(b.err?9:PRIO[(bestOf(b)||{verdict:{code:'insuffisant'}}).verdict.code]));}
@@ -5756,17 +5804,132 @@ function pvBind(){$('pvC1').onclick=()=>{pvCam('libre');};$('pvC2').onclick=()=>
   $('pvPer').oninput=()=>{if(!PV.data)return;PV.data.per.days=0.4*Math.pow(1500/0.4,parseFloat($('pvPer').value)/1000);PV.data.per.known=false;PV.data.per.src='réglée à la main avec le curseur';pvApply(true);};
   $('pvPerReset').onclick=()=>{if(!PV.data)return;PV.data.per.days=PV.data.defPer;pvApply(true);};
   $('pvPick').onchange=()=>{const v=$('pvPick').value;PV.key=v;if(v==='ex')PV.data=pvExample();else if(v==='sel'&&S.sel)PV.data=pvFromSel(S.sel.e);else{const h=DB.hist.find(x=>'h:'+x.id===v);PV.data=h&&pvFromHist(h)||pvExample();}pvApply(false);};}
+/* ====================== EXOSCAN 4.1 : nouveautés ====================== */
+/* Didacticiel : défilement lent, pause, vitesse */
+function tutoPh(now){const dt=T.last?Math.min(.1,(now-T.last)/1000):0;T.last=now;if(!T.pause)T.ph=((T.ph||0)+dt*(T.spd||1)/20)%1;return T.ph||0;}
+function tutoCtl(){const p=$('tPause'),sl=$('tSlow'),fa=$('tFast');if(!p)return;T.pause=false;T.spd=T.spd||1;
+  p.onclick=()=>{T.pause=!T.pause;p.textContent=T.pause?'▶ Reprendre':'⏸ Pause';};
+  sl.onclick=()=>{T.spd=Math.max(.25,T.spd/1.6);toast('Vitesse : ×'+nf(T.spd,2));};fa.onclick=()=>{T.spd=Math.min(3,T.spd*1.6);toast('Vitesse : ×'+nf(T.spd,2));};}
+/* Thème jour / nuit */
+function themeSet(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('exo.theme',t);}catch(e){}const b=$('btnTheme');if(b)b.textContent=t==='light'?'🌙 Mode nuit':'☀️ Mode jour';}
+function themeToggle(){themeSet(document.documentElement.dataset.theme==='light'?'dark':'light');}
+/* Bilan multi-secteurs : la planète est-elle déjà connue ? */
+async function multiCat(tic,rec){const box=()=>$('msCat');if(!rec||!box())return;if(!NET.ok()){box().innerHTML='';return;}
+  let c=S.cat[tic];try{if(!c||c.loading||c.err){c=await catalog(tic);S.cat[tic]=c;try{syncCat(tic,c);}catch(e){}}}catch(err){if(box())box().innerHTML='<div class="note">Catalogues NASA injoignables : '+esc(NET.why(err))+'</div>';return;}
+  const A=x=>Array.isArray(x)?x:[];const K=[];A(c.planetes_confirmees).forEach(p=>K.push({n:p.pl_name,P:+p.pl_orbper,T0:+p.pl_tranmid,y:p.disc_year,k:'planète confirmée'}));
+  A(c.candidats_tess).forEach(p=>K.push({n:'TOI-'+p.toi,P:+p.pl_orbper,T0:+p.pl_tranmid,k:DISPO[p.tfopwg_disp]||'candidat TESS'}));
+  const N=rec.members.length,score=k=>{if(!k.P||!k.T0)return 0;let m=0;rec.members.forEach(x=>{const tE=x.e.tCenter+2457000,n=Math.round((tE-k.T0)/k.P);if(Math.abs(tE-(k.T0+n*k.P))<Math.max(x.e.durationH/24,0.1))m++;});return m;};
+  K.forEach(k=>k.m=score(k));const hit=K.filter(k=>k.m>=Math.max(2,0.7*N)).sort((a,b)=>b.m-a.m)[0];let h;
+  if(hit){const alias=K.filter(k=>k!==hit&&k.m>=0.7*N&&Math.abs(k.P-hit.P)/hit.P<0.01).map(k=>k.n);
+    h='<div class="disc known"><b>📚 Pas une nouvelle planète : c\'est '+esc(hit.n)+'</b> ('+esc(hit.k)+(hit.y?', découverte en '+esc(hit.y):'')+(alias.length?', aussi répertoriée sous '+esc(alias.join(', ')):'')+').<div>Sa période est de <b>'+nf(hit.P,3)+' jours</b> : <b>'+hit.m+' de tes '+N+' passages</b> tombent pile sur ses passages prévus. Tu as retrouvé par toi-même une planète connue ✅. Le détecteur fonctionne.</div></div>';}
+  else if(K.length)h='<div class="disc new"><b>🧐 Étoile déjà au catalogue, mais pas ce signal.</b><div>Objets connus : '+K.map(k=>esc(k.n)+(k.P?' ('+nf(k.P,2)+' j)':'')).join(', ')+'. Tes passages ne tombent pas sur leurs dates prévues : un autre corps, ou une erreur de mesure. À examiner de près.</div></div>';
+  else h='<div class="disc new"><b>🆕 Rien au catalogue NASA pour TIC '+esc(tic)+'.</b><div>Un signal qui revient sur une étoile sans planète ni candidat répertorié : c\'est exactement ce qu\'on signale sur ExoFOP-TESS. Ouvre un passage, puis « 📝 Préparer un signalement ».</div></div>';
+  if(box())box().innerHTML=h;}
+/* Recherche de période par boîte (BLS) */
+async function blsRun(t,f,prog){const n=t.length,T0=t[0],span=t[n-1]-t[0];let mu=0;for(let i=0;i<n;i++)mu+=f[i];mu/=n;const y=new Float64Array(n);let v=0;for(let i=0;i<n;i++){y[i]=f[i]-mu;v+=y[i]*y[i];}const sig=Math.sqrt(v/n);
+  const pMin=0.3,pMax=Math.max(pMin*2,span/2),dl=0.45*(1/24)/span,NP=Math.min(9000,Math.ceil(Math.log(pMax/pMin)/dl)),per=new Float64Array(NP),pow=new Float64Array(NP),info=new Array(NP);
+  const durs=[1,1.5,2,3,4,6,8,12];const sb=new Float64Array(1600),cb=new Float64Array(1600);let last=performance.now();
+  for(let k=0;k<NP;k++){const P=pMin*Math.exp(k*Math.log(pMax/pMin)/(NP-1));per[k]=P;const NB=Math.min(1600,Math.max(60,Math.ceil(P*24/0.5)));sb.fill(0,0,NB);cb.fill(0,0,NB);
+    for(let i=0;i<n;i++){let ph=((t[i]-T0)/P)%1;const b=(ph*NB)|0;sb[b]+=y[i];cb[b]++;}
+    let best=0,bi=0,bw=0;for(const dh of durs){if(dh/24>0.12*P)continue;const w=Math.max(1,Math.round(dh/24/P*NB));let s=0,c=0;for(let j=0;j<w;j++){s+=sb[j];c+=cb[j];}
+      for(let j=0;j<NB;j++){if(c>3&&s<0){const p=s*s/(c*(1-c/n));if(p>best){best=p;bi=j;bw=w;}}const a=j,b2=(j+w)%NB;s+=sb[b2]-sb[a];c+=cb[b2]-cb[a];}}
+    pow[k]=best;info[k]=[bi,bw,NB];
+    if(performance.now()-last>40){prog&&prog(k/NP);await new Promise(r=>setTimeout(r,0));last=performance.now();}}
+  /* tendance douce retirée pour comparer les pics équitablement */
+  const sde=new Float64Array(NP),B=Math.max(50,(NP/60)|0),med=new Float64Array(NP);for(let a=0;a<NP;a+=B){const seg=Array.from(pow.subarray(a,Math.min(NP,a+B))).sort((x,y)=>x-y),m=seg[seg.length>>1]||1e-30;med.fill(m,a,Math.min(NP,a+B));}
+  let m1=0,m2=0;for(let k=0;k<NP;k++){const x=pow[k]/med[k];sde[k]=x;m1+=x;m2+=x*x;}m1/=NP;const sd=Math.sqrt(Math.max(1e-30,m2/NP-m1*m1));for(let k=0;k<NP;k++)sde[k]=(sde[k]-m1)/sd;
+  let kb=0;for(let k=1;k<NP;k++)if(sde[k]>sde[kb])kb=k;const kb0=kb;const lr=Math.log(pMax/pMin)/(NP-1);for(let it=0;it<2;it++){const c2=Math.round(kb+Math.log(2)/lr);if(c2>=NP-3)break;let k2=c2;for(let j=c2-4;j<=c2+4;j++)if(j>=0&&j<NP&&pow[j]>pow[k2])k2=j;if(pow[k2]>1.4*pow[kb])kb=k2;else break;}const P=per[kb],[bi,bw,NB]=info[kb],tc0=T0+((bi+bw/2)/NB)*P,dur=bw/NB*P;
+  /* mesures sur la courbe repliée */
+  const ep=x=>Math.round((x-tc0)/P),inT=x=>Math.abs(x-tc0-ep(x)*P)<dur/2;let si=0,ci=0,so=0,co=0,odd=[0,0],even=[0,0],sec=[0,0];const eps=new Set();
+  for(let i=0;i<n;i++){const d=t[i]-tc0-ep(t[i])*P;if(Math.abs(d)<dur/2){si+=f[i];ci++;eps.add(ep(t[i]));const o=Math.abs(ep(t[i]))%2;(o?odd:even)[0]+=f[i];(o?odd:even)[1]++;}else if(Math.abs(d)>dur){so+=f[i];co++;}
+    const ds=((t[i]-tc0)/P%1+1)%1;if(Math.abs(ds-0.5)<dur/2/P){sec[0]+=f[i];sec[1]++;}}
+  const out=co?so/co:1,depth=ci?out-si/ci:0,dOdd=odd[1]?out-odd[0]/odd[1]:null,dEven=even[1]?out-even[0]/even[1]:null,dSec=sec[1]?out-sec[0]/sec[1]:null;
+  const eO=odd[1]?sig/Math.sqrt(odd[1]):1,eE=even[1]?sig/Math.sqrt(even[1]):1,eS=sec[1]?sig/Math.sqrt(sec[1]):1;
+  return{per:per,sde:sde,P:P,tc:tc0,dur:dur,depth:depth,snr:ci?depth/(sig/Math.sqrt(ci)):0,nTr:eps.size,sdeMax:Math.max(sde[kb],sde[kb0]),dOdd:dOdd,dEven:dEven,oeSig:(dOdd!=null&&dEven!=null)?Math.abs(dOdd-dEven)/Math.hypot(eO,eE):null,dSec:dSec,secSig:dSec!=null?dSec/eS:null,sig:sig,span:span};}
+async function blsUI(){if(!S.prep||S.blsBusy)return;S.blsBusy=true;const b=$('btnBls'),tx=$('blsTxt'),out=$('blsOut'),p=S.prep,lc=S.lc;b.disabled=true;
+  try{const t0=performance.now();const r=await blsRun(p.tG,p.fG,v=>{tx.textContent='Recherche de la période… '+Math.round(v*100)+' %';});S.bls=r;
+    tx.textContent=nf(r.per.length,0)+' périodes testées de '+nf(r.per[0],1)+' à '+nf(r.per[r.per.length-1],1)+' jours en '+nf((performance.now()-t0)/1000,1)+' s.';
+    const good=r.sdeMax>=9&&r.nTr>=2&&r.snr>=7,oeBad=r.oeSig!=null&&r.oeSig>3,secBig=r.dSec!=null&&r.secSig>3&&r.dSec>0.1*r.depth;const k=Math.sqrt(Math.max(0,r.depth)),rs=lc.meta.rstar;
+    let verdict=!good?'<div class="disc"><b>〰 Pas de période nette dans ce secteur.</b><div>Aucun signal ne revient au moins deux fois avec assez de netteté (force du pic '+nf(r.sdeMax,1)+', il faut 9 ou plus). La planète, s\'il y en a une, tourne peut-être trop lentement pour passer deux fois en '+nf(r.span,0)+' jours : essaie « Autre secteur ».</div></div>'
+      :'<div class="disc '+(oeBad||secBig?'known':'new')+'"><b>'+(oeBad||secBig?'⚠ Période trouvée, mais ça ressemble à deux étoiles qui s\'éclipsent.':'🔁 Période trouvée : le même creux revient '+r.nTr+' fois.')+'</b><div>Un tour en <b>'+nf(r.P,4)+' jours</b> ('+durTxt(r.P*24)+'), creux de '+pct(r.depth)+' sur '+durTxt(r.dur*24)+'.</div></div>';
+    const cat=lc.meta.tic&&S.cat[lc.meta.tic];let catTxt='';if(good&&cat&&!cat.loading&&!cat.err){const all=(cat.planetes_confirmees||[]).map(x=>[x.pl_name,+x.pl_orbper]).concat((cat.candidats_tess||[]).map(x=>['TOI-'+x.toi,+x.pl_orbper]));const m=all.find(x=>x[1]&&[0.5,1,2].some(q=>Math.abs(r.P/(x[1]*q)-1)<0.01));if(m)catTxt='<div class="note okline">📚 Cette période correspond à '+esc(m[0])+' ('+nf(m[1],3)+' j) : planète déjà au catalogue.</div>';}
+    const oe=r.oeSig==null?'<span class="note">pas assez de passages</span>':oeBad?'<span class="badline">✗ creux pairs '+pct(r.dEven)+' et impairs '+pct(r.dOdd)+' différents : sans doute deux étoiles, période réelle double</span>':'<span class="okline">✓ creux pairs et impairs identiques ('+pct(r.dEven)+' / '+pct(r.dOdd)+')</span>';
+    const sc=r.dSec==null?'<span class="note">non mesurable</span>':secBig?'<span class="badline">✗ seconde baisse de '+pct(r.dSec)+' à mi-tour : une étoile compagne qui passe derrière</span>':r.secSig>3?'<span class="okline">✓ légère baisse de '+nf(r.dSec*1e6,0)+' ppm à mi-tour, trop faible pour une étoile : la planète très chaude passe derrière son étoile</span>':'<span class="okline">✓ rien à mi-tour</span>';
+    let nx='';if(good&&lc.meta.bjdRef===2457000){const now=Date.now()/86400000+2440587.5-2457000;let e=Math.ceil((now-r.tc)/r.P);const L=[];for(let i=0;i<3;i++,e++){const tt=r.tc+e*r.P;L.push(new Date((tt+2457000-2440587.5)*86400000).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}));}
+      const yrs=(now-r.tc)/365.25,errH=Math.abs(e-1)*(r.dur/Math.max(2,r.nTr))/Math.sqrt(Math.max(1,r.nTr))*24*0.25;nx='<div style="margin-top:10px"><b>🗓 Prochains passages prévus</b> (heure de Paris) : '+L.join(' · ')+'<div class="note">Calculés depuis ce seul secteur, mesuré il y a '+nf(yrs,1)+' an'+(yrs>=2?'s':'')+' : l\'heure exacte peut avoir dérivé d\'environ '+(errH<1?'moins d\'une heure':nf(errH,0)+' h')+'.</div></div>';}
+    out.innerHTML=verdict+catTxt+'<div id="blsPg" class="chart"></div><div class="note">Périodogramme : chaque pic est une période possible. Le plus haut l\'emporte.</div>'+(good?'<div id="blsFold" class="chart"></div><div class="note">Courbe repliée : tous les passages superposés sur la même période. Un vrai transit forme un creux net au centre.</div>'
+      +'<div class="kv"><div><small>Période</small><b>'+nf(r.P,4)+' j</b></div><div><small>Passages vus</small><b>'+r.nTr+'</b></div><div><small>Netteté (S/B)</small><b>'+nf(r.snr,1)+'</b></div><div><small>Taille estimée</small><b>'+(rs?nf(k*rs/0.10045,2)+' × Jupiter':'étoile de taille inconnue')+'</b></div></div>'
+      +'<ul class="checks" style="margin-top:10px"><li><span><b>Pairs / impairs</b> '+oe+'</span></li><li><span><b>Mi-tour (éclipse secondaire)</b> '+sc+'</span></li></ul>'+nx:'');
+    new Chart($('blsPg'),{noZoom:true}).set({series:[{t:Array.from(r.per),y:Array.from(r.sde),color:'#8fb8ff',line:true,lw:1.3,r:0}],vlines:[{t:r.P,color:'#ffb648'}],xl:'Période (jours)',yl:'Force du pic',fmtY:v=>nf(v,0),fmtTip:(s,i)=>'Période '+nf(s.t[i],3)+' j · pic '+nf(s.y[i],1)});
+    if(good){const ft=[],fy=[],n=p.tG.length,w=Math.max(2.5*r.dur,3/24);for(let i=0;i<n;i++){let d=((p.tG[i]-r.tc)/r.P%1+1.5)%1-0.5;d*=r.P;if(Math.abs(d)<w){ft.push(d*24);fy.push(p.fG[i]);}}const ix=ft.map((_,i)=>i).sort((a,b)=>ft[a]-ft[b]),T1=ix.map(i=>ft[i]),Y1=ix.map(i=>fy[i]);
+      const NB=60,bt=[],by=[];for(let j=0;j<NB;j++){const a=-w*24+j*2*w*24/NB,b2=a+2*w*24/NB;let s2=0,c2=0;for(let i=0;i<T1.length;i++)if(T1[i]>=a&&T1[i]<b2){s2+=Y1[i];c2++;}if(c2){bt.push((a+b2)/2);by.push(s2/c2);}}
+      new Chart($('blsFold'),{noZoom:true}).set({series:[{t:T1,y:Y1,color:'#9fb0e066',r:1.4},{t:bt,y:by,color:'#ffb648',line:true,lw:2.2,r:2.4}],xl:'Heures depuis le milieu du passage',yl:'Lumière',fmtY:v=>nf(v,3),fmtTip:(s,i)=>nf(s.t[i],2)+' h · lumière '+nf(s.y[i],4)});}
+  }catch(err){tx.textContent='⚠ '+(err.message||err);}
+  b.disabled=false;S.blsBusy=false;}
+/* Lien partageable vers une étoile et un secteur */
+function shareUrl(){const lc=S.lc;if(!lc||!lc.meta.tic)return null;const base=/^https?:/.test(location.protocol)?location.origin+location.pathname:'https://exoscan.vercel.app/';return base+'?tic='+lc.meta.tic+(lc.meta.sector!=null?'&secteur='+lc.meta.sector:'');}
+async function copyTxt(t,ok){try{await navigator.clipboard.writeText(t);toast(ok||'Copié ✓');}catch(e){prompt('Copie ce texte :',t);}}
+async function deepLink(){const q=new URLSearchParams(location.search),tic=(q.get('tic')||'').replace(/\D/g,''),sec=q.get('secteur')||q.get('sector');if(!tic)return;
+  if(!NET.ok()){toast('Lien vers TIC '+tic+' : connexion à la NASA indisponible ici.',true);return;}
+  showTab('archive');$('exQ').value=tic;await exSearch(tic);if(sec&&S.exTic===tic&&S.exRows){const row=S.exRows.find(r=>String(r.sequence_number)===String(sec));if(row){await exLoad(row);if(S.lc&&String(S.lc.meta.tic)===tic){showTab('hunt');await scan();}}}}
+/* Après le scan : quoi faire ensuite */
+function nextBox(){const sc=S.scan;if(!sc||!S.lc)return'';const best=sc.events.slice().sort((a,b)=>PRIO[a.verdict.code]-PRIO[b.verdict.code])[0],real=!S.lc.simulated&&S.lc.meta.tic;let t,L;
+  if(!best){t='Rien de net ici.';L=['Change d\'étoile (🎲 ou touche N).','Ou regarde un autre secteur de la même étoile : 27 nouveaux jours de mesures.'];}
+  else if(PRIO[best.verdict.code]<=1){t='Un signal intéressant ! Voici la suite logique :';L=['Lis le verdict à droite et vérifie qu\'il n\'est pas déjà au catalogue NASA.','Cherche une période juste en dessous : si le creux revient, tu tiens la durée de son année.',real?'Scanne les autres secteurs de l\'étoile pour voir s\'il revient sur plusieurs années.':'Charge une vraie étoile de l\'archive NASA pour passer au réel.'];}
+  else{t='Des baisses à examiner, rien de concluant pour l\'instant :';L=['Clique sur chaque ligne pour voir pourquoi elle n\'est pas retenue.','Essaie la recherche de période : un faible creux répété peut ressortir.','Sinon, change d\'étoile.'];}
+  return'<div class="disc nextbox"><b>🧭 Et maintenant ? '+t+'</b><ol>'+L.map(x=>'<li>'+x+'</li>').join('')+'</ol><div class="row">'+(best&&PRIO[best.verdict.code]<=1?'<button class="btn small amber" data-nx="bls">〰 Chercher la période</button>':'')+(real?'<button class="btn small" data-nx="sec">🛰 Autres secteurs</button>':'')+'<button class="btn small primary" data-nx="new">🎲 Autre étoile</button><button class="btn small" data-nx="find">🔎 Choisir une étoile</button></div></div>';}
+function nextBind(){document.querySelectorAll('[data-nx]').forEach(b=>b.onclick=()=>{const k=b.dataset.nx;if(k==='bls'){$('perCard').scrollIntoView({behavior:'smooth',block:'start'});blsUI();}else if(k==='sec')$('qSector').click();else if(k==='new')$('qNew').click();else findStar();});}
+function findStar(){showTab('archive');const q=$('exQ');if(q){q.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>q.focus(),300);}}
+/* Fiche ExoFOP et signalement prêt à copier */
+function ctoiText(e){const lc=S.lc,m=lc.meta,b=S.bls&&S.bls.sdeMax>=7&&S.bls.nTr>=2?S.bls:null,rs=m.rstar;
+  return['Signalement préparé avec Exoscan '+VERSION+' (exoscan.vercel.app), le '+new Date().toLocaleString('fr-FR'),'',
+    'Cible : TIC '+m.tic+(m.sector!=null?' · secteur TESS '+m.sector:'')+' · '+(m.prov||'SPOC'),
+    'Milieu du passage : BTJD '+nf(e.tCenter,4)+' (BJD '+(e.tCenter+2457000).toFixed(4)+')'+(dateTxt(e.tCenter)?' · '+dateTxt(e.tCenter)+' UTC':''),
+    'Durée : '+nf(e.durationH,2)+' h · Profondeur : '+nf(e.depth*1e6,0)+' ppm ('+pct(e.depth)+') · Score : '+nf(e.score,1),
+    'Période : '+(b?nf(b.P,5)+' j (recherche BLS, '+b.nTr+' passages, pairs/impairs '+(b.oeSig!=null&&b.oeSig>3?'DIFFÉRENTS':'cohérents')+')':'inconnue (transit unique)'),
+    'Rayon estimé : '+(rs&&e.radiusJup?nf(e.radiusJup,2)+' R_Jup ('+nf(e.radiusEarth,1)+' R_Terre), étoile de '+nf(rs,2)+' R_Soleil':'non calculé (rayon de l\'étoile inconnu)'),
+    'Verdict Exoscan : '+e.verdict.label+'. '+e.verdict.why,
+    'Contrôles : '+(e.checks?e.checks.map(c=>(c.ok===true?'OK ':c.ok===false?'ÉCHEC ':'? ')+c.label).join(' ; '):'non disponibles'),
+    'Fichier : '+(lc.sourceUrl||lc.name),'',
+    'À vérifier avant soumission sur ExoFOP-TESS (CTOI) : fiche de la cible, étoiles voisines, autres secteurs.'].join('\n');}
+function detailExtras(e){const d=$('detail');if(!d||!S.lc||e.kind!==2)return;const tic=S.lc.meta.tic,x=document.createElement('div');x.style.cssText='margin-top:10px;display:flex;gap:8px;flex-wrap:wrap';
+  x.innerHTML=(tic&&!S.lc.simulated?'<a class="btn" target="_blank" rel="noopener" href="https://exofop.ipac.caltech.edu/tess/target.php?id='+encodeURIComponent(tic)+'">🔭 Fiche ExoFOP-TESS</a><button class="btn" id="btnCtoi">📝 Préparer un signalement</button>':'')+'<button class="btn" id="btnFold2">〰 Période</button>';
+  d.append(x);const box=document.createElement('div');box.id='ctoiBox';d.append(box);
+  const c=$('btnCtoi');if(c)c.onclick=()=>{box.innerHTML='<div class="note" style="margin-top:8px">Texte prêt à coller dans un signalement ou un message aux astronomes. Relis-le avant d\'envoyer.</div><textarea id="ctoiTxt" readonly></textarea><div style="display:flex;gap:8px;margin-top:6px"><button class="btn small primary" id="ctoiCopy">📋 Copier</button><a class="btn small" target="_blank" rel="noopener" href="https://exofop.ipac.caltech.edu/tess/">Ouvrir ExoFOP-TESS</a></div>';$('ctoiTxt').value=ctoiText(e);$('ctoiCopy').onclick=()=>copyTxt($('ctoiTxt').value,'Signalement copié ✓');};
+  $('btnFold2').onclick=()=>{$('perCard').scrollIntoView({behavior:'smooth',block:'start'});blsUI();};}
+/* Tableau de bord sur l'accueil */
+function homeStats(){const box=$('homeStats');if(!box)return;const L=DB.hist.filter(h=>!h.simule);if(!L.length){box.innerHTML='';return;}
+  const stars=new Set(L.map(h=>h.tic).filter(Boolean)).size,pl=L.filter(h=>h.top&&h.top.code==='planete').length,known=new Set(L.filter(h=>h.cat&&h.cat.statut==='connu'&&h.top&&PRIO[h.top.code]<=1).map(h=>h.tic)).size;
+  box.innerHTML=[['🔭',L.length,'analyses'],['⭐',stars,'étoiles visitées'],['🪐',pl,'« planète probable »'],['📚',known,'étoiles à planète connue retrouvées']].map(x=>'<div class="st"><b>'+x[0]+' '+x[1]+'</b><small>'+x[2]+'</small></div>').join('');}
+/* Image du graphique */
+function savePng(){if(!mainChart||!mainChart.cv)return;const a=document.createElement('a');a.href=mainChart.cv.toDataURL('image/png');const m=S.lc&&S.lc.meta||{};a.download='exoscan-'+(m.tic?'TIC'+m.tic:'courbe')+(m.sector!=null?'-s'+m.sector:'')+'.png';document.body.append(a);a.click();a.remove();toast('Image enregistrée ✓');}
+/* Raccourcis clavier */
+const KEYS=[['N','autre étoile au hasard'],['S','scanner'],['P','chercher une période'],['J / K','signal suivant / précédent'],['T','mode jour / nuit'],['H','accueil'],['?','cette aide']];
+function onKey(ev){const tg=ev.target;if(ev.metaKey||ev.ctrlKey||ev.altKey||/INPUT|TEXTAREA|SELECT/.test(tg.tagName)||tg.isContentEditable)return;const k=ev.key.toLowerCase();
+  if(k==='?'){toast('⌨ '+KEYS.map(x=>x[0]+' : '+x[1]).join(' · '));}
+  else if(k==='n'){showTab('hunt');newNasa();}else if(k==='s'){if(S.prep){showTab('hunt');scan();}}else if(k==='p'){if(S.prep){showTab('hunt');$('perCard').scrollIntoView({behavior:'smooth'});blsUI();}}
+  else if(k==='t')themeToggle();else if(k==='h')goHome();
+  else if((k==='j'||k==='k')&&S.scan&&S.scan.events.length){const E=S.scan.events,i=S.sel?E.indexOf(S.sel.e):-1,j=Math.max(0,Math.min(E.length-1,i+(k==='j'?1:-1)));select(E[j]);}else return;
+  ev.preventDefault();}
+/* Habillage des fonctions existantes */
+{const _sel=select;select=function(e,n){_sel(e,n);try{detailExtras(e);}catch(x){}};
+ const _rs=renderScan;renderScan=function(){_rs();try{$('scanOut').insertAdjacentHTML('afterbegin',nextBox());nextBind();}catch(x){}};
+ const _rh=renderHome;renderHome=function(){_rh();try{homeStats();}catch(x){}};}
+function exo41Bind(){$('qFind').onclick=findStar;$('qShare').onclick=()=>{const u=shareUrl();if(u)copyTxt(u,'Lien copié : il ouvre directement cette étoile ✓');else toast('Lien disponible pour les étoiles de l\'archive NASA.',true);};
+  $('btnTheme').onclick=themeToggle;$('btnPng').onclick=savePng;$('btnBls').onclick=blsUI;document.addEventListener('keydown',onKey);
+  let th='dark';try{th=localStorage.getItem('exo.theme')||'dark';}catch(e){}themeSet(th);homeStats();}
+
 exInit();
 $('btnHome').onclick=goHome;pvBind();$('btnLogo').onclick=goHome;$('qHome').onclick=goHome;
 $('qRescan').onclick=()=>{if(S.lc&&!S.busy){S.scan=null;S.sel=null;$('detail').innerHTML='<div class="empty">Nouveau scan en cours…</div>';drawMain(true);scan();}};
-$('qNew').onclick=()=>{showTab('hunt');newNasa();};
+$('qNew').onclick=()=>{showTab('hunt');newNasa();};exo41Bind();
 $('qSector').onclick=()=>{const t=S.lc&&S.lc.meta.tic;if(t){$('exQ').value=t;exSearch(t);showTab('archive');}};
 $('qImport').onclick=()=>$('file').click();
 $('btnCurl').onclick=curlTest;skyAnim();
 $('exHunt').onclick=()=>exHunt(5);netPing();
 dbInit();
 platformInit();
-webProbe();
+webProbe().then(deepLink).catch(()=>{});
 window.TTH={S:S,CORE:CORE,VERSION:VERSION,DB:DB};
 init();
 </script>
