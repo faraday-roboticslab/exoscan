@@ -276,6 +276,35 @@ html[data-theme=light] table th{color:#3b4566}
 #chatSug{display:flex;gap:6px;overflow-x:auto;padding:6px 12px}#chatSug .chip{white-space:nowrap;cursor:pointer;font-size:12.5px}
 #chatForm{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}#chatIn{flex:1;min-width:0;background:var(--bg2);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:10px 12px;font:inherit}
 </style>
+<style id="exo43b">
+#exQ{flex:1 1 280px}
+/* Barre latérale compacte (artefact, tablette) */
+@media (min-width:600px) and (max-width:1099px){
+ header{position:fixed;left:0;top:0;bottom:0;width:92px;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:6px;padding:14px 6px;border-right:1px solid var(--line);border-bottom:0;overflow-y:auto;z-index:30}
+ header .brand{display:none}header .logo{justify-content:center;margin:0 0 6px}
+ header #btnHome{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;padding:7px 2px;width:100%;justify-content:center;background:transparent;border-color:transparent}
+ nav{flex-direction:column;margin:0;overflow:visible;gap:2px;flex:1}
+ nav button{width:100%;flex-direction:column;gap:3px;padding:7px 2px;font-size:10.5px;line-height:1.15;text-align:center;justify-content:center;position:relative;white-space:normal}
+ nav button i{width:30px;height:30px;font-size:16px}
+ nav button span{position:absolute;top:2px;right:6px;margin:0;font-size:9.5px;padding:0 5px;min-width:0}
+ .sidefoot{display:none}
+ #btnTheme,#btnLevel{margin:4px 2px 0;font-size:10px;padding:7px 2px;white-space:normal;line-height:1.2}
+ main{margin-left:92px;max-width:none;padding:22px 22px 64px}
+ main>section{max-width:1480px;margin:0 auto}
+ #chatFab{right:14px;bottom:14px}
+}
+/* Action en cours */
+#busyBar{position:fixed;left:0;right:0;top:0;height:3px;z-index:300;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(90deg,transparent,#5ee7ff,#a78bfa,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:busyslide 1.1s linear infinite}
+#busyPill{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);z-index:300;display:flex;align-items:center;gap:12px;max-width:min(560px,calc(100vw - 30px));padding:10px 18px 10px 12px;border-radius:999px;background:rgba(10,14,34,.9);color:#eef1ff;border:1px solid rgba(94,231,255,.45);box-shadow:0 18px 50px -14px #000,0 0 0 4px rgba(94,231,255,.08);backdrop-filter:blur(14px);font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .25s}
+html.busy #busyBar{opacity:1}html.busy #busyPill{opacity:1;transform:translate(-50%,0)}
+#busyPill .orb{position:relative;flex:none;width:34px;height:34px}
+#busyPill .orb::before{content:"";position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff4d2,#ffb86b 60%,#ff8a4c);box-shadow:0 0 14px #ffb86b}
+#busyPill .orb::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(94,231,255,.35);animation:spin 1.6s linear infinite}
+#busyPill .orb i{position:absolute;inset:0;animation:spin 1.6s linear infinite}#busyPill .orb i::before{content:"";position:absolute;left:50%;top:-1px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#5ee7ff;box-shadow:0 0 8px #5ee7ff}
+#busyPill .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#busyPill .sec{color:#9aa6cf;font-variant-numeric:tabular-nums;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes busyslide{from{background-position:-40% 0}to{background-position:140% 0}}
+@media (prefers-reduced-motion:reduce){#busyBar,#busyPill .orb::after,#busyPill .orb i{animation-duration:4s}}
+</style>
 <style id="exo42">
 html[data-theme=light] header #btnHome:hover,html[data-theme=light] nav button:hover,html[data-theme=light] .btn:hover{color:var(--txt)}
 html[data-theme=light] .btn.primary:hover,html[data-theme=light] .btn.amber:hover{color:#04101f}
@@ -374,7 +403,7 @@ html:not([data-level=pro]) #candTable th:nth-child(n+6),html:not([data-level=pro
       <div id="curlOut" class="note" style="margin-bottom:8px"></div>
       <div class="note">Un clic télécharge une vraie courbe de lumière TESS depuis l'archive officielle (MAST) et la charge ici. C'est le seul moment où l'outil va sur Internet.</div>
       <div class="exrow"><div class="seg" id="exSrc" role="group" aria-label="Mission"><button data-src="TESS" class="on" title="2018 à aujourd'hui, presque tout le ciel">🛰 TESS</button><button data-src="Kepler" title="2009 à 2013, plus de 2 600 planètes découvertes">🔭 Kepler</button><button data-src="K2" title="2014 à 2018, le long de l'écliptique">🌀 K2</button></div></div>
-      <div class="exrow"><input id="exQ" list="starNames" placeholder="Numéro TIC ou nom d'étoile (ex. Alpha du Centaure, Pi Mensae, 261136679)" aria-label="Étoile à chercher"><datalist id="starNames"></datalist><button class="btn primary" id="exGo">Chercher</button><button class="btn amber" id="exRnd">🎲 Étoile surprise</button><button class="btn amber" id="exHunt">🔁 Chasse auto : 5 étoiles</button><button class="btn primary" id="exKoi" title="Un candidat Kepler que personne n'a jamais confirmé">🎯 Candidat Kepler</button><button class="btn primary" id="exToi" title="Un candidat officiel TESS que personne n'a encore confirmé">🎯 Candidat à confirmer</button></div>
+      <div class="exrow"><input id="exQ" list="starNames" placeholder="Numéro TIC ou nom d'étoile (ex. Alpha du Centaure, Pi Mensae, 261136679)" aria-label="Étoile à chercher"><datalist id="starNames"></datalist><button class="btn primary" id="exGo">Chercher</button><button class="btn amber" id="exRnd">🎲 Étoile surprise</button><button class="btn amber" id="exHunt">🔁 Chasse auto : 5 étoiles</button><button class="btn primary" id="exKoi" title="Un candidat Kepler que personne n'a jamais confirmé">🎯 Candidat Kepler</button><button class="btn primary" id="exToi" title="Un candidat officiel TESS que personne n'a encore confirmé">🎯 Candidat TESS</button></div>
       <div class="exrow" id="exPicks"><span class="note">Exemples TESS :</span></div>
       <div class="exrow" id="exPicksK"><span class="note">Exemples Kepler et K2 :</span></div>
       <div id="exFact"></div>
@@ -457,7 +486,7 @@ html:not([data-level=pro]) #candTable th:nth-child(n+6),html:not([data-level=pro
 
 <section id="tab-archive" class="hidden">
   <h2>Archive NASA</h2>
-  <p class="note">Va chercher de nouvelles courbes de lumière TESS dans l'archive officielle (MAST) et charge-les en un clic. Chaque analyse est rangée dans l'Historique.</p>
+  <p class="note">Va chercher de nouvelles courbes de lumière TESS, Kepler et K2 dans l'archive officielle de la NASA (MAST) et charge-les en un clic. Chaque analyse est rangée dans l'Historique.</p>
   <div class="card" id="archiveHost"></div>
 </section>
 
@@ -5885,7 +5914,11 @@ async function multiCat(tic,rec){const box=()=>$('msCat');if(!rec||!box())return
   else h='<div class="disc new"><b>🆕 Rien au catalogue NASA pour TIC '+esc(tic)+'.</b><div>Un signal qui revient sur une étoile sans planète ni candidat répertorié : c\'est exactement ce qu\'on signale sur ExoFOP-TESS. Ouvre un passage, puis « 📝 Préparer un signalement ».</div></div>';
   if(box())box().innerHTML=h;}
 /* Recherche de période par boîte (BLS) */
-async function blsRun(t,f,prog){const n=t.length,T0=t[0],span=t[n-1]-t[0];let mu=0;for(let i=0;i<n;i++)mu+=f[i];mu/=n;const y=new Float64Array(n);let v=0;for(let i=0;i<n;i++){y[i]=f[i]-mu;v+=y[i]*y[i];}const sig=Math.sqrt(v/n);
+function flatten(t,f,win){const n=t.length,bw=0.05,t0=t[0],nb=Math.ceil((t[n-1]-t0)/bw)+1,B=Array.from({length:nb},()=>[]);for(let i=0;i<n;i++)B[((t[i]-t0)/bw)|0].push(f[i]);
+  const md=B.map(a=>{if(!a.length)return NaN;a.sort((x,y)=>x-y);return a[a.length>>1];}),h=Math.round(win/2/bw),tr=new Float64Array(nb);
+  for(let j=0;j<nb;j++){const v=[];for(let k=Math.max(0,j-h);k<=Math.min(nb-1,j+h);k++)if(isFinite(md[k]))v.push(md[k]);v.sort((x,y)=>x-y);tr[j]=v.length?v[v.length>>1]:NaN;}
+  const o=new Float64Array(n);for(let i=0;i<n;i++){const r=tr[((t[i]-t0)/bw)|0];o[i]=isFinite(r)&&r>0?f[i]/r:f[i];}return o;}
+async function blsRun(t,f0,prog){const f=flatten(t,f0,1.0),n=t.length,T0=t[0],span=t[n-1]-t[0];let mu=0;for(let i=0;i<n;i++)mu+=f[i];mu/=n;const y=new Float64Array(n);let v=0;for(let i=0;i<n;i++){y[i]=f[i]-mu;v+=y[i]*y[i];}const sig=Math.sqrt(v/n);
   const pMin=0.3,pMax=Math.max(pMin*2,span/2),dl=0.45*(1/24)/span,NP=Math.min(30000,Math.ceil(Math.log(pMax/pMin)/dl)),per=new Float64Array(NP),pow=new Float64Array(NP),info=new Array(NP);
   const durs=[1,1.5,2,3,4,6,8,12];const sb=new Float64Array(1600),cb=new Float64Array(1600);let last=performance.now();
   for(let k=0;k<NP;k++){const P=pMin*Math.exp(k*Math.log(pMax/pMin)/(NP-1));per[k]=P;const NB=Math.min(1600,Math.max(60,Math.ceil(P*24/0.5)));sb.fill(0,0,NB);cb.fill(0,0,NB);
@@ -5896,15 +5929,24 @@ async function blsRun(t,f,prog){const n=t.length,T0=t[0],span=t[n-1]-t[0];let mu
     if(performance.now()-last>40){prog&&prog(k/NP);await new Promise(r=>setTimeout(r,0));last=performance.now();}}
   /* tendance douce retirée pour comparer les pics équitablement */
   const sde=new Float64Array(NP),B=Math.max(50,(NP/60)|0),med=new Float64Array(NP);for(let a=0;a<NP;a+=B){const seg=Array.from(pow.subarray(a,Math.min(NP,a+B))).sort((x,y)=>x-y),m=seg[seg.length>>1]||1e-30;med.fill(m,a,Math.min(NP,a+B));}
+  {const g=Array.from(pow).sort((x,y)=>x-y)[NP>>1]||1e-30;for(let k=0;k<NP;k++)if(med[k]<0.5*g)med[k]=0.5*g;}
   let m1=0,m2=0;for(let k=0;k<NP;k++){const x=pow[k]/med[k];sde[k]=x;m1+=x;m2+=x*x;}m1/=NP;const sd=Math.sqrt(Math.max(1e-30,m2/NP-m1*m1));for(let k=0;k<NP;k++)sde[k]=(sde[k]-m1)/sd;
-  let kb=0;for(let k=1;k<NP;k++)if(sde[k]>sde[kb])kb=k;const kb0=kb;const lr=Math.log(pMax/pMin)/(NP-1);for(let it=0;it<2;it++){const c2=Math.round(kb+Math.log(2)/lr);if(c2>=NP-3)break;let k2=c2;for(let j=c2-4;j<=c2+4;j++)if(j>=0&&j<NP&&pow[j]>pow[k2])k2=j;if(pow[k2]>1.4*pow[kb])kb=k2;else break;}const P=per[kb],[bi,bw,NB]=info[kb],tc0=T0+((bi+bw/2)/NB)*P,dur=bw/NB*P;
+  /* candidats : pics locaux, du plus fort au plus faible ; on écarte ceux portés par 1 ou 2 passages seulement */
+  const peaks=[];for(let k=1;k<NP-1;k++)if(sde[k]>=sde[k-1]&&sde[k]>=sde[k+1]&&sde[k]>3)peaks.push(k);peaks.sort((x,y)=>sde[y]-sde[x]);
+  const check=k=>{const P=per[k],[bi,bw,NB]=info[k],tc=T0+((bi+bw/2)/NB)*P,dur=bw/NB*P,E=new Map();let s=0,c=0;
+    for(let i=0;i<n;i++){const e=Math.round((t[i]-tc)/P);if(Math.abs(t[i]-tc-e*P)<dur/2){s+=y[i];c++;const v=E.get(e)||[0,0];v[0]+=y[i];v[1]++;E.set(e,v);}}
+    const ep=[...E.values()].filter(v=>v[1]>=2),tot=ep.reduce((a,v)=>a+v[0],0);if(ep.length<3||tot>=0)return null;const L=ep.map(v=>v[0]).sort((a,b)=>a-b),top2=(L[0]+(L[1]||0))/tot;
+    const snr=c?(-s/c)/(sig/Math.sqrt(c)):0;return top2<0.5&&snr>=5?{snr:snr}:null;};
+  let kb=-1;for(const k of peaks.slice(0,60)){if(check(k)){kb=k;break;}}if(kb<0){kb=0;for(let k=1;k<NP;k++)if(sde[k]>sde[kb])kb=k;}
+  const kb0=kb;const lr=Math.log(pMax/pMin)/(NP-1);for(let it=0;it<2;it++){const c2=Math.round(kb+Math.log(2)/lr);if(c2>=NP-3)break;let k2=c2;for(let j=c2-4;j<=c2+4;j++)if(j>=0&&j<NP&&pow[j]>pow[k2])k2=j;if(pow[k2]>1.4*pow[kb]&&check(k2))kb=k2;else break;}
+  const P=per[kb],[bi,bw,NB]=info[kb],tc0=T0+((bi+bw/2)/NB)*P,dur=bw/NB*P;
   /* mesures sur la courbe repliée */
   const ep=x=>Math.round((x-tc0)/P),inT=x=>Math.abs(x-tc0-ep(x)*P)<dur/2;let si=0,ci=0,so=0,co=0,odd=[0,0],even=[0,0],sec=[0,0];const eps=new Set();
   for(let i=0;i<n;i++){const d=t[i]-tc0-ep(t[i])*P;if(Math.abs(d)<dur/2){si+=f[i];ci++;eps.add(ep(t[i]));const o=Math.abs(ep(t[i]))%2;(o?odd:even)[0]+=f[i];(o?odd:even)[1]++;}else if(Math.abs(d)>dur){so+=f[i];co++;}
     const ds=((t[i]-tc0)/P%1+1)%1;if(Math.abs(ds-0.5)<dur/2/P){sec[0]+=f[i];sec[1]++;}}
   const out=co?so/co:1,depth=ci?out-si/ci:0,dOdd=odd[1]?out-odd[0]/odd[1]:null,dEven=even[1]?out-even[0]/even[1]:null,dSec=sec[1]?out-sec[0]/sec[1]:null;
   const eO=odd[1]?sig/Math.sqrt(odd[1]):1,eE=even[1]?sig/Math.sqrt(even[1]):1,eS=sec[1]?sig/Math.sqrt(sec[1]):1;
-  return{per:per,sde:sde,P:P,tc:tc0,dur:dur,depth:depth,snr:ci?depth/(sig/Math.sqrt(ci)):0,nTr:eps.size,sdeMax:Math.max(sde[kb],sde[kb0]),dOdd:dOdd,dEven:dEven,oeSig:(dOdd!=null&&dEven!=null)?Math.abs(dOdd-dEven)/Math.hypot(eO,eE):null,dSec:dSec,secSig:dSec!=null?dSec/eS:null,sig:sig,span:span};}
+  return{per:per,sde:sde,P:P,tc:tc0,dur:dur,depth:depth,snr:ci?depth/(sig/Math.sqrt(ci)):0,nTr:eps.size,sdeMax:Math.max(sde[kb],sde[kb0]),dOdd:dOdd,dEven:dEven,oeSig:(dOdd!=null&&dEven!=null)?Math.abs(dOdd-dEven)/Math.hypot(eO,eE):null,dSec:dSec,secSig:dSec!=null?dSec/eS:null,sig:sig,span:span,fd:f};}
 async function blsUI(){if(!S.prep||S.blsBusy)return;S.blsBusy=true;const b=$('btnBls'),tx=$('blsTxt'),out=$('blsOut'),p=S.prep,lc=S.lc;b.disabled=true;
   try{const t0=performance.now();const r=await blsRun(p.tG,p.fG,v=>{tx.textContent='Recherche de la période… '+Math.round(v*100)+' %';});S.bls=r;
     tx.textContent=nf(r.per.length,0)+' périodes testées de '+nf(r.per[0],1)+' à '+nf(r.per[r.per.length-1],1)+' jours en '+nf((performance.now()-t0)/1000,1)+' s.';
@@ -5920,7 +5962,7 @@ async function blsUI(){if(!S.prep||S.blsBusy)return;S.blsBusy=true;const b=$('bt
       +'<div class="kv"><div><small>Période</small><b>'+nf(r.P,4)+' j</b></div><div><small>Passages vus</small><b>'+r.nTr+'</b></div><div><small>Netteté (S/B)</small><b>'+nf(r.snr,1)+'</b></div><div><small>Taille estimée</small><b>'+(rs?nf(k*rs/0.10045,2)+' × Jupiter':'étoile de taille inconnue')+'</b></div></div>'
       +'<ul class="checks" style="margin-top:10px"><li><span><b>Pairs / impairs</b> '+oe+'</span></li><li><span><b>Mi-tour (éclipse secondaire)</b> '+sc+'</span></li></ul>'+nx:'');
     new Chart($('blsPg'),{noZoom:true}).set({series:[{t:Array.from(r.per),y:Array.from(r.sde),color:'#8fb8ff',line:true,lw:1.3,r:0}],vlines:[{t:r.P,color:'#ffb648'}],xl:'Période (jours)',yl:'Force du pic',fmtY:v=>nf(v,0),fmtTip:(s,i)=>'Période '+nf(s.t[i],3)+' j · pic '+nf(s.y[i],1)});
-    if(good){const ft=[],fy=[],n=p.tG.length,w=Math.max(2.5*r.dur,3/24);for(let i=0;i<n;i++){let d=((p.tG[i]-r.tc)/r.P%1+1.5)%1-0.5;d*=r.P;if(Math.abs(d)<w){ft.push(d*24);fy.push(p.fG[i]);}}const ix=ft.map((_,i)=>i).sort((a,b)=>ft[a]-ft[b]),T1=ix.map(i=>ft[i]),Y1=ix.map(i=>fy[i]);
+    if(good){const ft=[],fy=[],n=p.tG.length,w=Math.max(2.5*r.dur,3/24);for(let i=0;i<n;i++){let d=((p.tG[i]-r.tc)/r.P%1+1.5)%1-0.5;d*=r.P;if(Math.abs(d)<w){ft.push(d*24);fy.push(r.fd?r.fd[i]:p.fG[i]);}}const ix=ft.map((_,i)=>i).sort((a,b)=>ft[a]-ft[b]),T1=ix.map(i=>ft[i]),Y1=ix.map(i=>fy[i]);
       const NB=60,bt=[],by=[];for(let j=0;j<NB;j++){const a=-w*24+j*2*w*24/NB,b2=a+2*w*24/NB;let s2=0,c2=0;for(let i=0;i<T1.length;i++)if(T1[i]>=a&&T1[i]<b2){s2+=Y1[i];c2++;}if(c2){bt.push((a+b2)/2);by.push(s2/c2);}}
       new Chart($('blsFold'),{noZoom:true}).set({series:[{t:T1,y:Y1,color:'#9fb0e066',r:1.4},{t:bt,y:by,color:'#ffb648',line:true,lw:2.2,r:2.4}],xl:'Heures depuis le milieu du passage',yl:'Lumière',fmtY:v=>nf(v,3),fmtTip:(s,i)=>nf(s.t[i],2)+' h · lumière '+nf(s.y[i],4)});}
   }catch(err){tx.textContent='⚠ '+(err.message||err);}
@@ -6278,10 +6320,15 @@ async function chatInit(){if(!(window.claude&&typeof claude.use==='function'))re
   document.body.append(f,b);const sug=['Cherche une planète autour d\'Alpha du Centaure','Analyse l\'étoile de Tabby dans Kepler','Trouve-moi un candidat à confirmer','Cherche la période et explique simplement','Quand l\'observer depuis Douala ?'];
   $('chatSug').innerHTML=sug.map(x=>'<button class="chip">'+esc(x)+'</button>').join('');$('chatSug').querySelectorAll('button').forEach(x=>x.onclick=()=>chatSend(x.textContent));
   f.onclick=()=>{b.classList.toggle('hidden');if(!b.classList.contains('hidden'))$('chatIn').focus();};$('chatX').onclick=()=>b.classList.add('hidden');$('chatForm').onsubmit=ev=>{ev.preventDefault();chatSend($('chatIn').value);};}
+
+/* Indicateur « action en cours » */
+function busyInit(){const bar=document.createElement('div');bar.id='busyBar';const p=document.createElement('div');p.id='busyPill';p.setAttribute('role','status');p.setAttribute('aria-live','polite');p.innerHTML='<span class="orb"><i></i></span><span class="txt"></span><span class="sec"></span>';document.body.append(bar,p);
+  let t0=0;setInterval(()=>{const b=!!(S.exBusy||S.busy||S.blsBusy||(CHAT&&CHAT.busy));document.documentElement.classList.toggle('busy',b);if(!b){t0=0;return;}if(!t0)t0=Date.now();
+    const m=S.blsBusy?($('blsTxt')||{}).textContent:S.busy?($('progTxt')||{}).textContent||'Analyse de la courbe…':S.exBusy?($('exMsg')||{}).textContent:'L\'assistant travaille…';p.querySelector('.txt').textContent=(m||'Action en cours…').slice(0,140);p.querySelector('.sec').textContent=Math.round((Date.now()-t0)/1000)+' s';},200);}
 function exo43Bind(){srcSet(S.src);document.querySelectorAll('#exSrc button').forEach(b=>b.onclick=()=>srcSet(b.dataset.src));
   [['Kepler-10','Kepler'],['Kepler-186','Kepler'],['Kepler-452','Kepler'],['Kepler-16','Kepler'],['Étoile de Tabby','Kepler'],['K2-18','K2'],['TRAPPIST-1','K2']].forEach(p=>{const b=document.createElement('button');b.className='btn small';b.textContent=p[0];b.onclick=()=>{srcSet(p[1]);$('exQ').value=p[0];exSearch(p[0]);};$('exPicksK').append(b);});
   const dl=$('starNames');if(dl)dl.innerHTML=Object.keys(FAMOUS).map(k=>'<option value="'+esc(k.replace(/(^|[\s-])\S/g,x=>x.toUpperCase()).replace('Etoile','Étoile').replace('Pegase','Pégase').replace('Vega','Véga').replace('Betelgeuse','Bételgeuse'))+'">').join('');
-  $('exKoi').onclick=koiHunt;chatInit();}
+  $('exKoi').onclick=koiHunt;chatInit();busyInit();}
 
 exInit();
 $('btnHome').onclick=goHome;pvBind();$('btnLogo').onclick=goHome;$('qHome').onclick=goHome;
