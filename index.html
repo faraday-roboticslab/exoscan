@@ -263,6 +263,19 @@ html[data-theme=light] .tbox{background:#fff}
 html[data-theme=light] .chart .tip,html[data-theme=light] #pvWrap{color:#eef1ff}
 html[data-theme=light] table th{color:#3b4566}
 </style>
+<style id="exo43">
+#exSrc button{padding:7px 14px}
+#chatFab{position:fixed;right:18px;bottom:18px;z-index:150;border:0;border-radius:999px;padding:13px 18px;font:700 15px/1 inherit;color:#04101f;background:linear-gradient(135deg,#5ee7ff,#a78bfa);box-shadow:0 14px 40px -10px rgba(94,231,255,.7);cursor:pointer}
+#chatBox{position:fixed;right:18px;bottom:76px;z-index:151;width:min(400px,calc(100vw - 24px));height:min(560px,calc(100vh - 110px));display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 30px 80px -20px #000;overflow:hidden}
+#chatBox.hidden{display:none}
+.chead{display:flex;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}.chead .note{flex:1}
+#chatLog{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.cmsg{max-width:88%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;line-height:1.45;font-size:14px}
+.cmsg.user{align-self:flex-end;background:linear-gradient(135deg,rgba(94,231,255,.22),rgba(167,139,250,.22))}
+.cmsg.bot{align-self:flex-start;background:var(--bg2);border:1px solid var(--line)}
+#chatSug{display:flex;gap:6px;overflow-x:auto;padding:6px 12px}#chatSug .chip{white-space:nowrap;cursor:pointer;font-size:12.5px}
+#chatForm{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}#chatIn{flex:1;min-width:0;background:var(--bg2);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:10px 12px;font:inherit}
+</style>
 <style id="exo42">
 html[data-theme=light] header #btnHome:hover,html[data-theme=light] nav button:hover,html[data-theme=light] .btn:hover{color:var(--txt)}
 html[data-theme=light] .btn.primary:hover,html[data-theme=light] .btn.amber:hover{color:#04101f}
@@ -360,8 +373,11 @@ html:not([data-level=pro]) #candTable th:nth-child(n+6),html:not([data-level=pro
       <div style="margin:4px 0 8px"><button class="btn small" id="btnCurl">🔌 Tester si curl est bien installé</button></div>
       <div id="curlOut" class="note" style="margin-bottom:8px"></div>
       <div class="note">Un clic télécharge une vraie courbe de lumière TESS depuis l'archive officielle (MAST) et la charge ici. C'est le seul moment où l'outil va sur Internet.</div>
-      <div class="exrow"><input id="exQ" placeholder="Numéro TIC ou nom d'étoile (ex. 261136679, Pi Mensae)" aria-label="Étoile à chercher"><button class="btn primary" id="exGo">Chercher</button><button class="btn amber" id="exRnd">🎲 Étoile surprise</button><button class="btn amber" id="exHunt">🔁 Chasse auto : 5 étoiles</button><button class="btn primary" id="exToi" title="Un candidat officiel TESS que personne n'a encore confirmé">🎯 Candidat à confirmer</button></div>
-      <div class="exrow" id="exPicks"><span class="note">Exemples réels :</span></div>
+      <div class="exrow"><div class="seg" id="exSrc" role="group" aria-label="Mission"><button data-src="TESS" class="on" title="2018 à aujourd'hui, presque tout le ciel">🛰 TESS</button><button data-src="Kepler" title="2009 à 2013, plus de 2 600 planètes découvertes">🔭 Kepler</button><button data-src="K2" title="2014 à 2018, le long de l'écliptique">🌀 K2</button></div></div>
+      <div class="exrow"><input id="exQ" list="starNames" placeholder="Numéro TIC ou nom d'étoile (ex. Alpha du Centaure, Pi Mensae, 261136679)" aria-label="Étoile à chercher"><datalist id="starNames"></datalist><button class="btn primary" id="exGo">Chercher</button><button class="btn amber" id="exRnd">🎲 Étoile surprise</button><button class="btn amber" id="exHunt">🔁 Chasse auto : 5 étoiles</button><button class="btn primary" id="exKoi" title="Un candidat Kepler que personne n'a jamais confirmé">🎯 Candidat Kepler</button><button class="btn primary" id="exToi" title="Un candidat officiel TESS que personne n'a encore confirmé">🎯 Candidat à confirmer</button></div>
+      <div class="exrow" id="exPicks"><span class="note">Exemples TESS :</span></div>
+      <div class="exrow" id="exPicksK"><span class="note">Exemples Kepler et K2 :</span></div>
+      <div id="exFact"></div>
       <div id="exMsg" class="note" style="margin-top:8px"></div>
       <div id="exRes" class="exres"></div>
       <div id="msBox"></div>
@@ -4818,7 +4834,7 @@ three/build/three.module.js:
 </script>
 <script>
 'use strict';
-const VERSION='4.2.0';
+const VERSION='4.3.0';
 /* ====================== CŒUR DE CALCUL (partagé avec le Web Worker) ====================== */
 function coreFactory(){
   function median(arr){const a=Float64Array.from(arr).sort();const n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):NaN;}
@@ -5009,21 +5025,23 @@ function parseFits(buf,name){
   if(H.off+n*rw>u8.length)throw new UserError('Le fichier FITS est tronqué : '+n+' lignes annoncées mais les données sont incomplètes. Relance le téléchargement.');
   const rd=(cl,Arr)=>{if(!cl)return null;const a=new Arr(n),o=H.off+cl.off;for(let i=0;i<n;i++){const p=o+i*rw;a[i]=cl.type==='D'?dv.getFloat64(p):cl.type==='E'?dv.getFloat32(p):cl.type==='J'?dv.getInt32(p):cl.type==='I'?dv.getInt16(p):cl.type==='K'?Number(dv.getBigInt64(p)):cl.type==='B'?dv.getUint8(p):NaN;}return a;};
   const warn=[];
-  const lc={name:name,size:buf.byteLength,kind:'fits',simulated:false,t:rd(col('TIME'),Float64Array),pdc:rd(cP,Float64Array),sap:rd(cS,Float64Array),err:rd(col(cP?'PDCSAP_FLUX_ERR':'SAP_FLUX_ERR'),Float64Array),q:rd(col('QUALITY'),Int32Array),bkg:rd(col('SAP_BKG'),Float64Array),cx:rd(col('MOM_CENTR1'),Float64Array),cy:rd(col('MOM_CENTR2'),Float64Array)};
+  const lc={name:name,size:buf.byteLength,kind:'fits',simulated:false,t:rd(col('TIME'),Float64Array),pdc:rd(cP,Float64Array),sap:rd(cS,Float64Array),err:rd(col(cP?'PDCSAP_FLUX_ERR':'SAP_FLUX_ERR'),Float64Array),q:rd(col('QUALITY')||col('SAP_QUALITY'),Int32Array),bkg:rd(col('SAP_BKG'),Float64Array),cx:rd(col('MOM_CENTR1'),Float64Array),cy:rd(col('MOM_CENTR2'),Float64Array)};
   if(!cP){lc.rawOnly=true;lc.pdc=lc.sap;lc.sap=null;lc.fluxLabel='flux brut (SAP)';warn.push('Colonne PDCSAP_FLUX absente : le flux brut SAP_FLUX est utilisé à la place.');}else lc.fluxLabel='flux corrigé (PDCSAP)';
   if(!lc.q)warn.push('Colonne QUALITY absente : aucun point ne peut être exclu par le masque de qualité.');
   if(!lc.err)warn.push('Colonne d\'incertitude absente (PDCSAP_FLUX_ERR).');
-  const tic=P.TICID||H.c.TICID||(/(\d{5,})/.exec(String(P.OBJECT||H.c.OBJECT||''))||[])[1]||null;
-  const sector=P.SECTOR!=null?P.SECTOR:H.c.SECTOR!=null?H.c.SECTOR:null;
+  const mission=/K2/i.test(String(P.MISSION||''))?'K2':/kepler/i.test(String(P.MISSION||P.TELESCOP||''))?'Kepler':'TESS',kid=mission==='TESS'?null:(P.KEPLERID||H.c.KEPLERID||null);
+  const tic=mission!=='TESS'?null:P.TICID||H.c.TICID||(/(\d{5,})/.exec(String(P.OBJECT||H.c.OBJECT||''))||[])[1]||null;
+  const sector=mission==='Kepler'?(P.QUARTER!=null?P.QUARTER:null):mission==='K2'?(P.CAMPAIGN!=null?P.CAMPAIGN:null):P.SECTOR!=null?P.SECTOR:H.c.SECTOR!=null?H.c.SECTOR:null;
   const org=String(P.ORIGIN||H.c.ORIGIN||'').trim(),low=name.toLowerCase();
   let prov=org||'non indiquée';
   if(low.indexOf('hlsp_tess-spoc')===0)prov='TESS-SPOC (produit HLSP, images plein champ)'+(org?' · '+org:'');
   else if(low.indexOf('hlsp_')===0)prov='HLSP '+(low.split('_')[1]||'').toUpperCase()+(org?' · '+org:'');
   else if(/NASA\/Ames/i.test(org))prov='SPOC (NASA/Ames)';
+  if(mission!=='TESS')prov=mission+' (NASA/Ames)'+(P.DATA_REL?' · version '+P.DATA_REL:'');
   if(P.PROCVER)prov+=' · '+P.PROCVER;
   const sys=H.c.TIMESYS||P.TIMESYS,ref=(H.c.BJDREFI||0)+(H.c.BJDREFF||0),tunit=String(col('TIME').unit||'').trim();
   let tr='';if(ref)tr='BJD − '+ref+(ref===2457000?' (BTJD)':'');else tr=tunit||'jours';if(sys)tr+=', échelle '+sys;if(H.c.TIMEREF)tr+=', référence '+String(H.c.TIMEREF).toLowerCase();
-  lc.meta={tic:tic,sector:sector,prov:prov,timeRef:tr,bjdRef:ref||null,object:P.OBJECT||null,camera:P.CAMERA,ccd:P.CCD,exposureD:H.c.EXPOSURE,columns:C.map(x=>x.name),telescope:P.TELESCOP||null,rstar:typeof P.RADIUS==='number'&&P.RADIUS>0?P.RADIUS:null,teff:typeof P.TEFF==='number'?P.TEFF:null,tmag:typeof P.TESSMAG==='number'?P.TESSMAG:null,ra:typeof P.RA_OBJ==='number'?P.RA_OBJ:null,dec:typeof P.DEC_OBJ==='number'?P.DEC_OBJ:null};
+  lc.meta={tic:tic,sector:sector,prov:prov,timeRef:tr,bjdRef:ref||null,object:P.OBJECT||null,camera:P.CAMERA,ccd:P.CCD,exposureD:H.c.EXPOSURE,columns:C.map(x=>x.name),telescope:P.TELESCOP||null,rstar:typeof P.RADIUS==='number'&&P.RADIUS>0?P.RADIUS:null,teff:typeof P.TEFF==='number'?P.TEFF:null,tmag:typeof P.TESSMAG==='number'?P.TESSMAG:typeof P.KEPMAG==='number'?P.KEPMAG:null,mission:mission,catKey:kid?(mission==='Kepler'?'KIC ':'EPIC ')+kid:null,ra:typeof P.RA_OBJ==='number'?P.RA_OBJ:null,dec:typeof P.DEC_OBJ==='number'?P.DEC_OBJ:null};
   lc.warn=warn;return lc;
 }
 function parseCsv(text,name){
@@ -5149,7 +5167,7 @@ const S={cat:{},lc:null,prep:null,scan:null,sel:null,mode:'norm',sap:false,saved
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pct=d=>nf(d*100,Math.abs(d)<0.001?3:2)+' %';
 const durTxt=h=>h<1.5?nf(h*60,0)+' min':nf(h,1)+' h';
-function dateTxt(t){const lc=S.lc;if(!lc||lc.meta.bjdRef!==2457000)return'';const ms=(t+2457000-2440587.5)*86400000;try{return new Date(ms).toLocaleString('fr-FR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';}catch(e){return'';}}
+function dateTxt(t){const lc=S.lc;if(!lc||!refOK(lc.meta.bjdRef))return'';const ms=(t+lc.meta.bjdRef-2440587.5)*86400000;try{return new Date(ms).toLocaleString('fr-FR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';}catch(e){return'';}}
 const MASKS={standard:{bits:175,txt:'Standard : drapeaux graves de la mission (masque binaire 175)'},strict:{bits:-1,txt:'Strict : toute mesure portant un drapeau non nul'},none:{bits:0,txt:'Aucun : tous les points mesurés sont gardés'}};
 function params(){const g=(id,a,b,def)=>{let v=parseFloat($(id).value);if(!isFinite(v))v=def;return Math.max(a,Math.min(b,v));};let dMin=g('pDmin',1,36,1),dMax=g('pDmax',1,36,36);if(dMax<dMin){const x=dMin;dMin=dMax;dMax=x;}
   return{dMin:dMin,dMax:dMax,nDur:Math.round(g('pNd',4,40,18)),thr:g('pThr',3,50,7),binMin:6,sideFrac:0.5,sideMinH:3,covIn:0.6,covSide:0.5,bumpRatio:0.6,mask:$('pMask').value};}
@@ -5461,12 +5479,12 @@ async function mast(req){const j=JSON.parse(await NET.text(MAST,'request='+encod
 const exMsg=(t,warn)=>{const m=$('exMsg');m.textContent=t||'';m.className=warn?'warn':'note';const q=$('qMsg');if(q){q.textContent=t||'';q.className=(warn?'warn':'note')+' grow';}};
 function exBusy(b){S.exBusy=b;['exGo','exRnd','exHunt'].forEach(id=>$(id).disabled=b);document.querySelectorAll('#exRes button,#exPicks button').forEach(x=>x.disabled=b);}
 async function exLoad(row){if(S.exBusy)return;exBusy(true);const name=String(row.dataURL).split('/').pop();exMsg('Téléchargement de '+name+' depuis l\'archive NASA…');
-  try{const f=await NET.file(MASTDL+row.dataURL,name);const lc=parseFits(f.buf,name);lc.sourceUrl=MASTDL+row.dataURL;if(setLC(lc)){exMsg('✓ Chargé : TIC '+row.target_name+', secteur '+row.sequence_number+(f.saved?'. Fichier enregistré dans le dossier TESS-donnees-NASA de ton bureau.':'.'));showTab('hunt');window.scrollTo(0,0);if(S.lc===lc&&!S.scan&&!S.busy)setTimeout(scan,50);}}
+  try{const f=await NET.file(MASTDL+row.dataURL,name);const lc=parseFits(f.buf,name);lc.sourceUrl=MASTDL+row.dataURL;if(setLC(lc)){exMsg('✓ Chargé : '+starLbl(row.target_name)+', '+seqName(row)+(f.saved?'. Fichier enregistré dans le dossier TESS-donnees-NASA de ton bureau.':'.'));showTab('hunt');window.scrollTo(0,0);if(S.lc===lc&&!S.scan&&!S.busy)setTimeout(scan,50);}}
   catch(err){exMsg(err instanceof UserError?err.message:NET.why(err),true);}exBusy(false);}
-function exRender(tic,rows){const box=$('exRes');box.innerHTML='';if(!rows.length){exMsg('Aucune courbe de lumière TESS à 2 minutes ou plein champ trouvée pour TIC '+tic+'.',true);return;}
-  S.exTic=tic;S.exRows=rows;exMsg('TIC '+tic+' : '+rows.length+' secteur'+(rows.length>1?'s':'')+' disponible'+(rows.length>1?'s':'')+'. Chaque secteur est un nouveau pan de données d\'environ 27 jours.');
-  if(rows.length>1){const a=document.createElement('div');a.className='exrow';const ba=document.createElement('button');ba.className='btn amber';ba.textContent='🔁 Scanner les '+rows.length+' secteurs et chercher un signal qui revient';ba.onclick=()=>exAll(tic,rows);a.append(ba);box.append(a);}
-  rows.forEach(r=>{const d=document.createElement('div');d.className='exrow';const sp=document.createElement('span');sp.style.flex='1';sp.textContent='Secteur '+r.sequence_number+' · '+(r.obs_collection==='HLSP'?'TESS-SPOC (plein champ)':'SPOC')+' · une mesure toutes les '+(r.t_exptime>=60?nf(r.t_exptime/60,0)+' min':nf(r.t_exptime,0)+' s');const b=document.createElement('button');b.className='btn small primary';b.textContent='Télécharger et charger';b.onclick=()=>exLoad(r);d.append(sp,b);box.append(d);});}
+function exRender(tic,rows){const box=$('exRes');box.innerHTML='';if(!rows.length){exMsg('Aucune courbe de lumière exploitable trouvée pour '+starLbl(tic)+' dans cette mission.',true);return;}
+  S.exTic=tic;S.exRows=rows;exMsg(starLbl(tic)+' : '+rows.length+' '+seqWord(rows[0],rows.length>1)+' disponible'+(rows.length>1?'s':'')+'. '+seqHelp(rows[0]));
+  if(rows.length>1){const a=document.createElement('div');a.className='exrow';const ba=document.createElement('button');ba.className='btn amber';ba.textContent='🔁 Scanner les '+rows.length+' '+seqWord(rows[0],true)+' et chercher un signal qui revient';ba.onclick=()=>exAll(tic,rows);a.append(ba);box.append(a);}
+  rows.forEach(r=>{const d=document.createElement('div');d.className='exrow';const sp=document.createElement('span');sp.style.flex='1';sp.textContent=secRowLabel(r)+' · une mesure toutes les '+(r.t_exptime>=60?nf(r.t_exptime/60,0)+' min':nf(r.t_exptime,0)+' s');const b=document.createElement('button');b.className='btn small primary';b.textContent='Télécharger et charger';b.onclick=()=>exLoad(r);d.append(sp,b);box.append(d);});}
 function exFilter(data){const by={};(data||[]).forEach(r=>{const u=String(r.dataURL||'');const spoc=r.obs_collection==='TESS'&&/-s_lc\.fits$/.test(u),hl=r.obs_collection==='HLSP'&&/hlsp_tess-spoc_.*_lc\.fits$/.test(u);if(!spoc&&!hl)return;const k=r.sequence_number;if(!by[k]||(spoc&&by[k].obs_collection!=='TESS'))by[k]=r;});return Object.keys(by).map(Number).sort((a,b)=>a-b).map(k=>by[k]);}
 async function exSearch(q){if(S.exBusy)return;q=String(q||'').trim();if(!q){exMsg('Écris un numéro TIC ou un nom d\'étoile.',true);return;}exBusy(true);$('exRes').innerHTML='';
   try{let tic=null;const m=/^(?:tic)?[\s:-]*(\d{4,})$/i.exec(q);
@@ -5486,7 +5504,7 @@ async function exRandom(){if(S.exBusy)return;exBusy(true);$('exRes').innerHTML='
 async function sectorScan(row,src){const P=params(),name=String(row.dataURL).split('/').pop(),f=await NET.file(MASTDL+row.dataURL,name),lc=parseFits(f.buf,name),prep=prepare(lc,P.mask),r=await runCore('detect',{t:prep.tG,f:prep.fG,tBad:prep.tB},P);
   lc.sourceUrl=MASTDL+row.dataURL;const k1=S.lc,k2=S.prep;S.lc=lc;S.prep=prep;let evs;try{evs=r.out.events.map(e=>{e.verdict=finalVerdict(e);e.checks=e.checks||null;return e;});}finally{S.lc=k1;S.prep=k2;}
   try{logScan(lc,evs,P,prep.nGood,lc.sourceUrl,src||'archive NASA');}catch(e){}
-  return{row:row,tic:String(row.target_name),sector:row.sequence_number,evs:evs,nPts:prep.nGood};}
+  return{row:row,ref:lc.meta.bjdRef,tic:String(row.target_name),sector:row.sequence_number,evs:evs,nPts:prep.nGood};}
 const PRIO={planete:0,transit:1,baisse:2,variation:3,insuffisant:4,artefact:5,fauxpos:6};
 const bestOf=it=>it.evs.filter(e=>e.kind===2).sort((a,b)=>(PRIO[a.verdict.code]-PRIO[b.verdict.code])||(b.score-a.score))[0]||null;
 async function exOpen(row,t){await exLoad(row);if(S.lc&&S.lc.name===String(row.dataURL).split('/').pop()){await scan();if(S.scan&&S.scan.events.length){const e=S.scan.events.slice().sort((a,b)=>Math.abs(a.tCenter-t)-Math.abs(b.tCenter-t))[0];select(e,true);}}}
@@ -5504,10 +5522,10 @@ function renderMulti(title,items,rec,extra,tic){const box=$('msBox');let h='<div
     h+='<div class="exrow"><span style="flex:1">'+(extra==='hunt'?'TIC '+esc(it.tic)+' · ':'')+'Secteur '+esc(it.sector)+' · '+(e?VERD[e.verdict.code].ico+' <b>'+esc(e.verdict.label)+'</b> · baisse de '+pct(e.depth)+' sur '+durTxt(e.durationH)+' · jour '+nf(e.tCenter,2):'aucun signal net')+'</span><button class="btn small" data-i="'+i+'">Ouvrir</button></div>';});
   box.innerHTML=h+'</div></div>';box.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const it=items[+b.dataset.i],e=bestOf(it);if(extra==='hunt')$('exQ').value=it.tic;exOpen(it.row,e?e.tCenter:0);});}
 async function exAll(tic,rows){if(S.exBusy)return;S.exStop=false;exBusy(true);const items=[];$('msBox').innerHTML='<div class="disc">Scan de '+rows.length+' secteurs… <button class="btn small" id="btnStop">Arrêter</button></div>';$('btnStop').onclick=()=>{S.exStop=true;};
-  for(let i=0;i<rows.length&&!S.exStop;i++){exMsg('Secteur '+rows[i].sequence_number+' ('+(i+1)+'/'+rows.length+') : téléchargement et analyse…');
+  for(let i=0;i<rows.length&&!S.exStop;i++){exMsg(seqName(rows[i],true)+' ('+(i+1)+'/'+rows.length+') : téléchargement et analyse…');
     try{items.push(await sectorScan(rows[i],'multi-secteurs'));}catch(err){items.push({sector:rows[i].sequence_number,err:err instanceof UserError?err.message:NET.why(err)});if(/Internet|Accès refusé/.test(String(err&&err.message||''))||!NET.ok())break;}}
   const ok=items.filter(x=>!x.err);exMsg('✓ '+ok.length+' secteur'+(ok.length>1?'s':'')+' analysé'+(ok.length>1?'s':'')+' pour TIC '+tic+'.');
-  const rec=recurrence(ok);renderMulti('Bilan sur '+ok.length+' secteurs de TIC '+tic,items,rec,null,tic);exBusy(false);multiCat(tic,rec);}
+  const rec=recurrence(ok);renderMulti('Bilan sur '+ok.length+' '+seqWord(rows[0],ok.length>1)+' de '+starLbl(tic),items,rec,null,tic);exBusy(false);multiCat(tic,rec);}
 async function exHunt(n){if(S.exBusy)return;S.exStop=false;exBusy(true);$('exRes').innerHTML='';const items=[];$('msBox').innerHTML='<div class="disc">Chasse automatique… <button class="btn small" id="btnStop">Arrêter</button></div>';$('btnStop').onclick=()=>{S.exStop=true;};
   for(let i=0;i<n&&!S.exStop;i++){try{const row=await pickRandom();exMsg('Étoile '+(i+1)+'/'+n+' : TIC '+row.target_name+', analyse en cours…');items.push(await sectorScan(row,'chasse auto'));}catch(err){exMsg(err instanceof UserError?err.message:NET.why(err),true);if(!NET.ok())break;}
     items.sort((a,b)=>(a.err?9:PRIO[(bestOf(a)||{verdict:{code:'insuffisant'}}).verdict.code])-(b.err?9:PRIO[(bestOf(b)||{verdict:{code:'insuffisant'}}).verdict.code]));}
@@ -5518,9 +5536,9 @@ async function netPing(){const el=$('netState');if(!NET.desk&&NET.web){el.innerH
   el.textContent='🟡 Test de la connexion à la NASA…';try{await NET.init();await NET.run('https://mast.stsci.edu/robots.txt',NET.tmp+NET.sep+'tth-ping.tmp',null);NET.desk.fs.rm(NET.tmp+NET.sep+'tth-ping.tmp',{force:true}).catch(()=>{});el.innerHTML='🟢 <b>Connecté au web</b> : archive NASA (MAST) joignable.';}catch(err){el.innerHTML='🟠 <b>Pas de réponse de la NASA</b> : '+esc(NET.why(err))+' <button class="btn small" id="btnPing">Réessayer</button>';$('btnPing').onclick=netPing;}}
 /* Version en ligne : les appels passent par de petites fonctions du même site (proxy limité à la NASA) */
 function webReq(url,post){const TAP='https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=json&query=';
-  if(url===MAST)return{u:'/api/mast',o:{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:post}};
-  if(url.indexOf(TAP)===0)return{u:'/api/tap?query='+url.slice(TAP.length),o:{}};
-  if(url.indexOf(MASTDL)===0)return{u:'/api/download?uri='+encodeURIComponent(url.slice(MASTDL.length)),o:{}};
+  if(url===MAST)return{u:(NET.base||'')+'/api/mast',o:{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:post}};
+  if(url.indexOf(TAP)===0)return{u:(NET.base||'')+'/api/tap?query='+url.slice(TAP.length),o:{}};
+  if(url.indexOf(MASTDL)===0)return{u:(NET.base||'')+'/api/download?uri='+encodeURIComponent(url.slice(MASTDL.length)),o:{}};
   throw new Error('adresse non autorisée');}
 async function webProbe(){if(!/^https?:/.test(location.protocol))return;try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000),r=await fetch('/api/ping',{cache:'no-store',signal:c.signal});clearTimeout(t);if(r.ok){const j=await r.json();if(j&&j.ok){NET.web=true;netPing();if(S.sel)renderDisc(S.sel.e);}}}catch(e){}}
 /* Catalogues : cette étoile a-t-elle déjà une planète ou un candidat répertorié ? */
@@ -5528,19 +5546,19 @@ const DISPO={CP:'planète confirmée',KP:'planète déjà connue',PC:'candidat p
 async function catalog(tic){const tap='https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=json&query=';
   const toi=JSON.parse(await NET.text(tap+encodeURIComponent('select toi,tfopwg_disp,pl_orbper,pl_tranmid,pl_trandurh from toi where tid='+tic))),ps=JSON.parse(await NET.text(tap+encodeURIComponent("select pl_name,pl_orbper,pl_tranmid,disc_year from pscomppars where tic_id='TIC "+tic+"'")));
   return{consulte_le:new Date().toISOString(),source:'NASA Exoplanet Archive (tables toi et pscomppars)',candidats_tess:toi,planetes_confirmees:ps};}
-function renderDisc(e){const box=$('disc');if(!box||!S.sel||S.sel.e!==e)return;const lc=S.lc,tic=lc.meta.tic;
+function renderDisc(e){const box=$('disc');if(!box||!S.sel||S.sel.e!==e)return;const lc=S.lc,tic=lc.meta.tic||lc.meta.catKey;
   if(lc.simulated||!tic||e.kind!==2){box.innerHTML='';return;}const c=S.cat[tic];
   if(!c){box.innerHTML='<div class="disc"><b>Découverte ou planète déjà connue ?</b><div style="margin-top:6px"><button class="btn small" id="btnCat">Vérifier dans les catalogues NASA</button></div></div>';$('btnCat').onclick=()=>checkCat(e);if(NET.ok())checkCat(e);return;}
   if(c.loading){box.innerHTML='<div class="disc">Consultation des catalogues NASA…</div>';return;}
   if(c.err){box.innerHTML='<div class="disc"><b>Découverte ou planète déjà connue ?</b><div class="warn">'+esc(c.err)+'</div><button class="btn small" id="btnCat" style="margin-top:6px">Réessayer</button></div>';$('btnCat').onclick=()=>{delete S.cat[tic];checkCat(e);};return;}
-  const match=(P,T0)=>{if(!P||!T0||lc.meta.bjdRef!==2457000)return null;const tE=e.tCenter+2457000,n=Math.round((tE-T0)/P);return Math.abs(tE-(T0+n*P))<Math.max(e.durationH/24,0.2);};let h;
+  const match=(P,T0)=>{if(!P||!T0||!refOK(lc.meta.bjdRef))return null;const tE=e.tCenter+lc.meta.bjdRef,n=Math.round((tE-T0)/P);return Math.abs(tE-(T0+n*P))<Math.max(e.durationH/24,0.2);};let h;
   if(c.planetes_confirmees.length||c.candidats_tess.length){const L=[];c.planetes_confirmees.forEach(p=>{const m=match(p.pl_orbper,p.pl_tranmid);L.push('<li><b>'+esc(p.pl_name)+'</b> : planète confirmée'+(p.disc_year?' en '+esc(p.disc_year):'')+(p.pl_orbper?', un tour en '+nf(p.pl_orbper,1)+' jours':'')+(m===true?'. <b>Ton signal tombe sur un de ses passages.</b>':m===false?'. Ton signal ne tombe pas sur ses passages prévus.':'')+'</li>');});
     c.candidats_tess.forEach(p=>{const m=match(p.pl_orbper,p.pl_tranmid);L.push('<li><b>TOI-'+esc(p.toi)+'</b> : '+esc(DISPO[p.tfopwg_disp]||p.tfopwg_disp||'statut non indiqué')+(p.pl_orbper?', période '+nf(p.pl_orbper,2)+' jours':', période non mesurée')+(m===true?'. <b>Ton signal correspond.</b>':m===false?'. Ton signal ne correspond pas à ses passages prévus : à regarder de près.':'')+'</li>');});
     h='<div class="disc known"><b>📚 Pas une découverte : cette étoile est déjà au catalogue.</b><ul class="alerts">'+L.join('')+'</ul><div class="note">Si ton signal correspond, tu as retrouvé par toi-même un signal répertorié.</div></div>';}
-  else h='<div class="disc new"><b>🆕 Rien au catalogue pour cette étoile.</b><div>Ni planète confirmée ni candidat TESS répertorié pour TIC '+esc(tic)+'. '+(e.verdict.code==='planete'?'Avec le verdict « Planète probable », tu tiens peut-être un signal inédit : fais-le vérifier (ExoFOP-TESS, Planet Hunters TESS).':'Le signal n\'est pas répertorié, mais son verdict ne permet pas encore de parler de planète.')+'</div></div>';
+  else h='<div class="disc new"><b>🆕 Rien au catalogue pour cette étoile.</b><div>Ni planète confirmée ni candidat répertorié pour '+esc(starLbl(tic))+'. '+(e.verdict.code==='planete'?'Avec le verdict « Planète probable », tu tiens peut-être un signal inédit : fais-le vérifier (ExoFOP-TESS, Planet Hunters TESS).':'Le signal n\'est pas répertorié, mais son verdict ne permet pas encore de parler de planète.')+'</div></div>';
   box.innerHTML=h+'<div class="note">Source : NASA Exoplanet Archive, consultée le '+new Date(c.consulte_le).toLocaleString('fr-FR')+'. Un catalogue peut être incomplet.</div>';}
-async function checkCat(e){const tic=S.lc.meta.tic;if(S.cat[tic]&&S.cat[tic].loading)return;S.cat[tic]={loading:true};renderDisc(e);try{S.cat[tic]=await catalog(tic);syncCat(tic,S.cat[tic]);}catch(err){S.cat[tic]={err:NET.why(err)};}if(S.sel)renderDisc(S.sel.e);}
-function exInit(){[['TOI-2180','298663873'],['Pi Mensae','261136679'],['TOI-700','150428135'],['WASP-18','100100827'],['L 98-59','307210830'],['AU Microscopii','441420236']].forEach(p=>{const b=document.createElement('button');b.className='btn small';b.textContent=p[0];b.title='TIC '+p[1];b.onclick=()=>{$('exQ').value=p[1];exSearch(p[1]);};$('exPicks').append(b);});
+async function checkCat(e){const tic=S.lc.meta.tic||S.lc.meta.catKey;if(S.cat[tic]&&S.cat[tic].loading)return;S.cat[tic]={loading:true};renderDisc(e);try{S.cat[tic]=await catalog(tic);syncCat(tic,S.cat[tic]);}catch(err){S.cat[tic]={err:NET.why(err)};}if(S.sel)renderDisc(S.sel.e);}
+function exInit(){[['TOI-2180','298663873'],['Pi Mensae','261136679'],['TOI-700','150428135'],['WASP-18','100100827'],['L 98-59','307210830'],['AU Microscopii','441420236']].forEach(p=>{const b=document.createElement('button');b.className='btn small';b.textContent=p[0];b.title='TIC '+p[1];b.onclick=()=>{srcSet('TESS');$('exQ').value=p[1];exSearch(p[1]);};$('exPicks').append(b);});
   $('exGo').onclick=()=>exSearch($('exQ').value);$('exQ').addEventListener('keydown',ev=>{if(ev.key==='Enter')exSearch($('exQ').value);});$('exRnd').onclick=exRandom;}
 /* Animation : une planète passe devant son étoile, la courbe de lumière se dessine. Plus vive pendant un téléchargement ou un scan. */
 function skyAnim(){const cv=$('skyAnim');if(!cv)return;const g=cv.getContext('2d'),still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;let W=0,H=130,ph=0,last=0;const trace=[];
@@ -5595,14 +5613,14 @@ function dbMerge(j){let n=0;if(!j||typeof j!=='object')return 0;
   if(j.reglages)DB.prefs=Object.assign(DB.prefs,j.reglages);storeSaved();renderSaved();return n;}
 async function dbRestore(){if(!NET.desk)return;try{await NET.init();const f=NET.dir+NET.sep+DBFILE;if(!(await NET.desk.fs.exists(f)))return;const n=dbMerge(JSON.parse(await NET.desk.fs.readFile(f,'utf8')));if(n){dbSave();renderHome();renderHist();renderWatch();toast(n+' élément'+(n>1?'s':'')+' retrouvé'+(n>1?'s':'')+' dans la sauvegarde du dossier NASA.');}}catch(e){}}
 function badges(){const h=$('histCount'),w=$('watchCount');if(h)h.textContent=DB.hist.filter(x=>!x.simule).length?'('+DB.hist.filter(x=>!x.simule).length+')':'';if(w)w.textContent=DB.watch.length?'('+DB.watch.length+')':'';}
-function btjdDate(t,ref){if(t==null||ref!==2457000)return'';try{return new Date((t+2457000-2440587.5)*86400000).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});}catch(e){return'';}}
+function btjdDate(t,ref){if(t==null||!refOK(ref))return'';try{return new Date((t+ref-2440587.5)*86400000).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});}catch(e){return'';}}
 const dFR=iso=>{try{return new Date(iso).toLocaleString('fr-FR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){return iso;}};
 /* Chaque scan est rangé tout seul */
 function logScan(lc,evs,P,nPts,url,src){const c2=evs.filter(e=>e.kind===2).sort((a,b)=>(PRIO[a.verdict.code]-PRIO[b.verdict.code])||(b.score-a.score)),t=c2[0],key=lc.name+'|'+[P.mask,P.thr,P.dMin,P.dMax].join('|'),old=DB.hist.find(h=>h.key===key);
-  const h={id:old?old.id:uid(),key:key,date:new Date().toISOString(),fichier:lc.name,tic:lc.meta.tic?String(lc.meta.tic):null,secteur:lc.meta.sector==null?null:lc.meta.sector,simule:!!lc.simulated,url:lc.sourceUrl||url||null,origine:src||(lc.simulated?'démo':lc.sourceUrl?'archive NASA':'fichier déposé'),points:nPts,nSignaux:c2.length,
+  const h={id:old?old.id:uid(),key:key,date:new Date().toISOString(),fichier:lc.name,tic:lc.meta.tic?String(lc.meta.tic):lc.meta.catKey||null,secteur:lc.meta.sector==null?null:lc.meta.sector,simule:!!lc.simulated,url:lc.sourceUrl||url||null,origine:src||(lc.simulated?'démo':lc.sourceUrl?'archive NASA':'fichier déposé'),points:nPts,nSignaux:c2.length,
     top:t?{code:t.verdict.code,label:t.verdict.label,t:t.tCenter,depth:t.depth,durH:t.durationH,score:t.score,why:t.verdict.why,flags:t.flags||[],rj:t.radiusJup==null?null:t.radiusJup}:null,star:{R:lc.meta.rstar||null,T:lc.meta.teff||null,tmag:lc.meta.tmag||null},cat:old?old.cat:null,note:old?old.note:'',fav:old?!!old.fav:false,params:{mask:P.mask,thr:P.thr,dMin:P.dMin,dMax:P.dMax,nDur:P.nDur},bjdRef:lc.meta.bjdRef,version:VERSION};
   if(old)DB.hist.splice(DB.hist.indexOf(old),1);DB.hist.unshift(h);if(DB.hist.length>600)DB.hist.length=600;dbSave();renderHome();return h;}
-function syncCat(tic,c){if(!c)return;const noms=(c.planetes_confirmees||[]).map(p=>p.pl_name).concat((c.candidats_tess||[]).map(p=>'TOI-'+p.toi));const cat={statut:noms.length?'connu':'rien',noms:noms,le:c.consulte_le||new Date().toISOString(),pl:(c.planetes_confirmees||[]).map(p=>({nom:p.pl_name,per:p.pl_orbper,t0:p.pl_tranmid})).concat((c.candidats_tess||[]).map(p=>({nom:'TOI-'+p.toi,per:p.pl_orbper,t0:p.pl_tranmid})))};DB.hist.forEach(h=>{if(h.tic===String(tic))h.cat=cat;});dbSave();}
+function syncCat(tic,c){if(!c)return;const noms=(c.planetes_confirmees||[]).map(p=>p.pl_name).concat((c.candidats_tess||[]).map(p=>toiName(p)));const cat={statut:noms.length?'connu':'rien',noms:noms,le:c.consulte_le||new Date().toISOString(),pl:(c.planetes_confirmees||[]).map(p=>({nom:p.pl_name,per:p.pl_orbper,t0:p.pl_tranmid})).concat((c.candidats_tess||[]).map(p=>({nom:toiName(p),per:p.pl_orbper,t0:p.pl_tranmid})))};DB.hist.forEach(h=>{if(h.tic===String(tic))h.cat=cat;});dbSave();}
 /* Accueil : reprendre */
 function renderHome(){const box=$('homeRecent');if(!box)return;const L=DB.hist.filter(h=>!h.simule);if(!L.length){box.classList.add('hidden');box.innerHTML='';return;}box.classList.remove('hidden');
   box.innerHTML='<div style="font-weight:700;margin:4px 0 6px">🕘 Reprendre où tu t\'es arrêté</div>'+L.slice(0,3).map(h=>'<div class="exrow"><span style="flex:1">'+(h.top?badge(h.top.code):'<span class="chip">Aucun signal net</span>')+' <b>TIC '+esc(h.tic||'?')+'</b> · secteur '+esc(h.secteur==null?'?':h.secteur)+' <span class="note">'+esc(dFR(h.date))+'</span></span><button class="btn small" data-reopen="'+h.id+'">Rouvrir</button></div>').join('')+'<button class="linkbtn" id="homeAllHist">Voir tout l\'historique ('+L.length+')</button>';
@@ -5627,7 +5645,7 @@ function renderHist(){const box=$('histList');if(!box)return;const q=($('hQ').va
   if(so==='verdict')L.sort((a,b)=>((a.top?PRIO[a.top.code]:9)-(b.top?PRIO[b.top.code]:9))||((b.top?b.top.score:0)-(a.top?a.top.score:0)));else if(so==='score')L.sort((a,b)=>(b.top?b.top.score:0)-(a.top?a.top.score:0));
   if(!L.length){box.innerHTML='<div class="empty" style="margin-top:10px">'+(DB.hist.length?'Aucune analyse ne correspond à ce filtre.':'Pas encore d\'analyse. Charge un fichier et lance la détection : elle sera rangée ici toute seule.')+'</div>';return;}
   box.innerHTML=L.map(h=>{const t=h.top,cat=h.cat?(h.cat.statut==='connu'?'<span class="chip" title="'+esc((h.cat.noms||[]).join(', '))+'">📚 Déjà au catalogue : '+esc((h.cat.noms||[]).slice(0,2).join(', '))+'</span>':'<span class="chip" style="border-color:var(--ok)">🆕 Rien au catalogue</span>'):(h.tic&&!h.simule?'<button class="btn small" data-act="cat">📚 Vérifier le catalogue</button>':'');
-    return '<div class="hcard" data-id="'+h.id+'"><div class="hrow">'+(t?badge(t.code):'<span class="chip">Aucun signal net</span>')+'<b>'+(h.simule?'Démo simulée':'TIC '+esc(h.tic||'?'))+'</b><span>secteur '+esc(h.secteur==null?'?':h.secteur)+'</span><span class="tag '+(h.simule?'sim':'real')+'">'+esc(h.origine)+'</span><span class="note">'+esc(dFR(h.date))+'</span>'+cat+'<span style="flex:1"></span><button class="btn small" data-act="fav" title="Favori">'+(h.fav?'★':'☆')+'</button></div>'
+    return '<div class="hcard" data-id="'+h.id+'"><div class="hrow">'+(t?badge(t.code):'<span class="chip">Aucun signal net</span>')+'<b>'+(h.simule?'Démo simulée':esc(starLbl(h.tic||'?')))+'</b><span>secteur '+esc(h.secteur==null?'?':h.secteur)+'</span><span class="tag '+(h.simule?'sim':'real')+'">'+esc(h.origine)+'</span><span class="note">'+esc(dFR(h.date))+'</span>'+cat+'<span style="flex:1"></span><button class="btn small" data-act="fav" title="Favori">'+(h.fav?'★':'☆')+'</button></div>'
     +(t?'<div class="hfacts"><span>Baisse <b>'+pct(t.depth)+'</b></span><span>Durée <b>'+durTxt(t.durH)+'</b></span><span>Jour <b>'+nf(t.t,2)+'</b>'+(btjdDate(t.t,h.bjdRef)?' ('+esc(btjdDate(t.t,h.bjdRef))+')':'')+'</span><span>Score <b>'+nf(t.score,1)+'</b></span><span>'+h.nSignaux+' signal'+(h.nSignaux>1?'aux':'')+'</span></div><div class="note" style="text-align:left">'+esc(t.why)+'</div>':'<div class="note" style="text-align:left;margin-top:6px">Aucune baisse isolée assez nette dans ce fichier ('+nf(h.points,0)+' mesures).</div>')
     +'<textarea data-act="note" placeholder="Ta note sur cette analyse…" aria-label="Note">'+esc(h.note||'')+'</textarea>'
     +'<div class="acts"><button class="btn small primary" data-act="open">↻ Rouvrir</button>'+(t&&!h.simule?'<button class="btn small" data-act="keep">📌 Garder le signal</button><button class="btn small" data-act="space">🌌 Voir en 3D</button>':'')+(h.tic&&!h.simule?'<button class="btn small" data-act="watch">👁 Suivre l\'étoile</button><button class="btn small" data-act="sectors">🛰 Autres secteurs</button>':'')+'<span style="flex:1"></span><button class="btn small" data-act="del">🗑</button></div></div>';}).join('');
@@ -5637,7 +5655,7 @@ async function histAct(h,a,el){
   else if(a==='del'){if(el.dataset.sure){DB.hist=DB.hist.filter(x=>x!==h);dbSave();renderHist();renderHome();}else{el.dataset.sure='1';el.textContent='Confirmer ?';setTimeout(()=>{if(el.isConnected){delete el.dataset.sure;el.textContent='🗑';}},3500);}}
   else if(a==='open')histOpen(h);
   else if(a==='space')pvOpenHist(h);
-  else if(a==='keep'){const t=h.top;S.saved.push({id:uid(),garde_le:new Date().toISOString(),source:{fichier:h.fichier,donnees_simulees:h.simule,tic:h.tic,secteur:h.secteur,provenance:h.origine,referentiel_temps:h.bjdRef===2457000?'BTJD':'inconnu'},verdict:t.label,code:t.code,explication:t.why,instant_central:t.t,duree_h:t.durH,profondeur:t.depth,score:t.score,points:h.points,alertes:t.flags||[],parametres:h.params,version:VERSION});storeSaved();renderSaved();dbSave();el.textContent='✓ Gardé';el.disabled=true;toast('Signal ajouté à « Mes signaux ».');}
+  else if(a==='keep'){const t=h.top;S.saved.push({id:uid(),garde_le:new Date().toISOString(),source:{fichier:h.fichier,donnees_simulees:h.simule,tic:h.tic,secteur:h.secteur,provenance:h.origine,referentiel_temps:h.bjdRef===2457000?'BTJD':h.bjdRef===2454833?'BKJD':'inconnu'},verdict:t.label,code:t.code,explication:t.why,instant_central:t.t,duree_h:t.durH,profondeur:t.depth,score:t.score,points:h.points,alertes:t.flags||[],parametres:h.params,version:VERSION});storeSaved();renderSaved();dbSave();el.textContent='✓ Gardé';el.disabled=true;toast('Signal ajouté à « Mes signaux ».');}
   else if(a==='watch'){const r=watchAdd(h.tic,'');toast(r==='dup'?'Cette étoile est déjà suivie.':'Étoile ajoutée aux étoiles suivies.');}
   else if(a==='sectors'){showTab('archive');$('exQ').value=h.tic;exSearch(h.tic);}
   else if(a==='cat'){el.disabled=true;el.textContent='Consultation…';try{const c=await catalog(h.tic);S.cat[h.tic]=c;syncCat(h.tic,c);}catch(e){toast(NET.why(e),true);}renderHist();}}
@@ -5681,13 +5699,13 @@ function dbInit(){dbLoad();badges();
 const G_SI=6.674e-11,RSUN=6.957e8,AUM=1.496e11;
 const estRho=R=>Math.pow(Math.max(0.1,R),0.9)/Math.pow(R,3)*1410;
 const estPeriodDays=(durH,R)=>{const T=durH*3600;return Math.PI*Math.PI*T*T*T*G_SI*estRho(R)/3/86400;};
-function catPeriod(pl,t,durH,bjdRef){if(!pl||!pl.length||bjdRef!==2457000)return null;const tE=t+2457000;for(const p of pl){if(!p.per||!p.t0)continue;const n=Math.round((tE-p.t0)/p.per);if(Math.abs(tE-(p.t0+n*p.per))<Math.max(durH/24,0.2))return{days:p.per,src:'catalogue NASA ('+p.nom+')'};}return null;}
+function catPeriod(pl,t,durH,bjdRef){if(!pl||!pl.length||!refOK(bjdRef))return null;const tE=t+bjdRef;for(const p of pl){if(!p.per||!p.t0)continue;const n=Math.round((tE-p.t0)/p.per);if(Math.abs(tE-(p.t0+n*p.per))<Math.max(durH/24,0.2))return{days:p.per,src:'catalogue NASA ('+p.nom+')'};}return null;}
 function pvData(o){const R=o.R||1,d={name:o.name,sim:!!o.sim,example:!!o.example,star:{R:R,T:o.T||5800,known:!!o.known},depth:o.depth,durH:o.durH,t:o.t,ver:o.ver,k:Math.sqrt(Math.max(1e-8,o.depth))};
   d.rj=o.rj!=null?o.rj:d.k*R/0.10045;const cp=o.per?{days:o.per,src:o.perSrc}:catPeriod(o.pl,o.t,o.durH,o.bjdRef);
   if(cp)d.per={days:cp.days,src:cp.src,known:true};else{const e=estPeriodDays(o.durH,R);d.per={days:Math.max(0.5,Math.min(1200,e)),src:'estimation d\'après la durée du passage : période minimale pour une orbite circulaire',known:false,raw:e};}
   d.defPer=d.per.days;return d;}
 function pvGeom(d){const R=d.star.R,rho=estRho(R);d.aRs=Math.cbrt(G_SI*rho*Math.pow(d.per.days*86400,2)/(3*Math.PI));d.aAU=d.aRs*R*RSUN/AUM;return d;}
-function pvFromSel(e){const lc=S.lc,m=lc.meta,c=S.cat[m.tic],ok=c&&!c.loading&&!c.err,pl=ok?(c.planetes_confirmees||[]).map(p=>({nom:p.pl_name,per:p.pl_orbper,t0:p.pl_tranmid})).concat((c.candidats_tess||[]).map(p=>({nom:'TOI-'+p.toi,per:p.pl_orbper,t0:p.pl_tranmid}))):null;
+function pvFromSel(e){const lc=S.lc,m=lc.meta,c=S.cat[m.tic],ok=c&&!c.loading&&!c.err,pl=ok?(c.planetes_confirmees||[]).map(p=>({nom:p.pl_name,per:p.pl_orbper,t0:p.pl_tranmid})).concat((c.candidats_tess||[]).map(p=>({nom:toiName(p),per:p.pl_orbper,t0:p.pl_tranmid}))):null;
   return pvData({name:lc.simulated?'Planète simulée (démo)':'TIC '+(m.tic||'?')+(m.sector!=null?' · secteur '+m.sector:''),sim:lc.simulated,R:m.rstar,T:m.teff,known:!!m.rstar,rj:e.radiusJup,depth:e.depth,durH:e.durationH,t:e.tCenter,ver:e.verdict,pl:pl,bjdRef:m.bjdRef});}
 function pvFromHist(h){const t=h.top;if(!t)return null;const st=h.star||{};return pvData({name:'TIC '+(h.tic||'?')+(h.secteur!=null?' · secteur '+h.secteur:''),sim:h.simule,R:st.R,T:st.T,known:!!st.R,rj:t.rj,depth:t.depth,durH:t.durH,t:t.t,ver:{code:t.code,label:t.label},pl:h.cat&&h.cat.pl,bjdRef:h.bjdRef});}
 const pvExample=()=>pvData({name:'Exemple : TOI-2180 b',example:true,R:1.63,T:5700,known:true,rj:1.0,depth:0.0045,durH:24,t:0,ver:{code:'planete',label:'Planète probable'},per:260.8,perSrc:'catalogue NASA (TOI-2180 b, ordre de grandeur)'});
@@ -5858,8 +5876,8 @@ function themeToggle(){themeSet(document.documentElement.dataset.theme==='light'
 async function multiCat(tic,rec){const box=()=>$('msCat');if(!rec||!box())return;if(!NET.ok()){box().innerHTML='';return;}
   let c=S.cat[tic];try{if(!c||c.loading||c.err){c=await catalog(tic);S.cat[tic]=c;try{syncCat(tic,c);}catch(e){}}}catch(err){if(box())box().innerHTML='<div class="note">Catalogues NASA injoignables : '+esc(NET.why(err))+'</div>';return;}
   const A=x=>Array.isArray(x)?x:[];const K=[];A(c.planetes_confirmees).forEach(p=>K.push({n:p.pl_name,P:+p.pl_orbper,T0:+p.pl_tranmid,y:p.disc_year,k:'planète confirmée'}));
-  A(c.candidats_tess).forEach(p=>K.push({n:'TOI-'+p.toi,P:+p.pl_orbper,T0:+p.pl_tranmid,k:DISPO[p.tfopwg_disp]||'candidat TESS'}));
-  const N=rec.members.length,score=k=>{if(!k.P||!k.T0)return 0;let m=0;rec.members.forEach(x=>{const tE=x.e.tCenter+2457000,n=Math.round((tE-k.T0)/k.P);if(Math.abs(tE-(k.T0+n*k.P))<Math.max(x.e.durationH/24,0.1))m++;});return m;};
+  A(c.candidats_tess).forEach(p=>K.push({n:toiName(p),P:+p.pl_orbper,T0:+p.pl_tranmid,k:DISPO[p.tfopwg_disp]||'candidat TESS'}));
+  const N=rec.members.length,score=k=>{if(!k.P||!k.T0)return 0;let m=0;rec.members.forEach(x=>{const tE=x.e.tCenter+(x.it.ref||2457000),n=Math.round((tE-k.T0)/k.P);if(Math.abs(tE-(k.T0+n*k.P))<Math.max(x.e.durationH/24,0.1))m++;});return m;};
   K.forEach(k=>k.m=score(k));const hit=K.filter(k=>k.m>=Math.max(2,0.7*N)).sort((a,b)=>b.m-a.m)[0];let h;
   if(hit){const alias=K.filter(k=>k!==hit&&k.m>=0.7*N&&Math.abs(k.P-hit.P)/hit.P<0.01).map(k=>k.n);
     h='<div class="disc known"><b>📚 Pas une nouvelle planète : c\'est '+esc(hit.n)+'</b> ('+esc(hit.k)+(hit.y?', découverte en '+esc(hit.y):'')+(alias.length?', aussi répertoriée sous '+esc(alias.join(', ')):'')+').<div>Sa période est de <b>'+nf(hit.P,3)+' jours</b> : <b>'+hit.m+' de tes '+N+' passages</b> tombent pile sur ses passages prévus. Tu as retrouvé par toi-même une planète connue ✅. Le détecteur fonctionne.</div></div>';}
@@ -5868,7 +5886,7 @@ async function multiCat(tic,rec){const box=()=>$('msCat');if(!rec||!box())return
   if(box())box().innerHTML=h;}
 /* Recherche de période par boîte (BLS) */
 async function blsRun(t,f,prog){const n=t.length,T0=t[0],span=t[n-1]-t[0];let mu=0;for(let i=0;i<n;i++)mu+=f[i];mu/=n;const y=new Float64Array(n);let v=0;for(let i=0;i<n;i++){y[i]=f[i]-mu;v+=y[i]*y[i];}const sig=Math.sqrt(v/n);
-  const pMin=0.3,pMax=Math.max(pMin*2,span/2),dl=0.45*(1/24)/span,NP=Math.min(9000,Math.ceil(Math.log(pMax/pMin)/dl)),per=new Float64Array(NP),pow=new Float64Array(NP),info=new Array(NP);
+  const pMin=0.3,pMax=Math.max(pMin*2,span/2),dl=0.45*(1/24)/span,NP=Math.min(30000,Math.ceil(Math.log(pMax/pMin)/dl)),per=new Float64Array(NP),pow=new Float64Array(NP),info=new Array(NP);
   const durs=[1,1.5,2,3,4,6,8,12];const sb=new Float64Array(1600),cb=new Float64Array(1600);let last=performance.now();
   for(let k=0;k<NP;k++){const P=pMin*Math.exp(k*Math.log(pMax/pMin)/(NP-1));per[k]=P;const NB=Math.min(1600,Math.max(60,Math.ceil(P*24/0.5)));sb.fill(0,0,NB);cb.fill(0,0,NB);
     for(let i=0;i<n;i++){let ph=((t[i]-T0)/P)%1;const b=(ph*NB)|0;sb[b]+=y[i];cb[b]++;}
@@ -5893,10 +5911,10 @@ async function blsUI(){if(!S.prep||S.blsBusy)return;S.blsBusy=true;const b=$('bt
     const good=r.sdeMax>=9&&r.nTr>=2&&r.snr>=7,oeBad=r.oeSig!=null&&r.oeSig>3,secBig=r.dSec!=null&&r.secSig>3&&r.dSec>0.1*r.depth;const k=Math.sqrt(Math.max(0,r.depth)),rs=lc.meta.rstar;
     let verdict=!good?'<div class="disc"><b>〰 Pas de période nette dans ce secteur.</b><div>Aucun signal ne revient au moins deux fois avec assez de netteté (force du pic '+nf(r.sdeMax,1)+', il faut 9 ou plus). La planète, s\'il y en a une, tourne peut-être trop lentement pour passer deux fois en '+nf(r.span,0)+' jours : essaie « Autre secteur ».</div></div>'
       :'<div class="disc '+(oeBad||secBig?'known':'new')+'"><b>'+(oeBad||secBig?'⚠ Période trouvée, mais ça ressemble à deux étoiles qui s\'éclipsent.':'🔁 Période trouvée : le même creux revient '+r.nTr+' fois.')+'</b><div>Un tour en <b>'+nf(r.P,4)+' jours</b> ('+durTxt(r.P*24)+'), creux de '+pct(r.depth)+' sur '+durTxt(r.dur*24)+'.</div></div>';
-    const cat=lc.meta.tic&&S.cat[lc.meta.tic];let catTxt='';if(good&&cat&&!cat.loading&&!cat.err){const all=(cat.planetes_confirmees||[]).map(x=>[x.pl_name,+x.pl_orbper]).concat((cat.candidats_tess||[]).map(x=>['TOI-'+x.toi,+x.pl_orbper]));const m=all.find(x=>x[1]&&[0.5,1,2].some(q=>Math.abs(r.P/(x[1]*q)-1)<0.01));if(m)catTxt='<div class="note okline">📚 Cette période correspond à '+esc(m[0])+' ('+nf(m[1],3)+' j) : planète déjà au catalogue.</div>';}
+    const cat=lc.meta.tic&&S.cat[lc.meta.tic];let catTxt='';if(good&&cat&&!cat.loading&&!cat.err){const all=(cat.planetes_confirmees||[]).map(x=>[x.pl_name,+x.pl_orbper]).concat((cat.candidats_tess||[]).map(x=>[toiName(x),+x.pl_orbper]));const m=all.find(x=>x[1]&&[0.5,1,2].some(q=>Math.abs(r.P/(x[1]*q)-1)<0.01));if(m)catTxt='<div class="note okline">📚 Cette période correspond à '+esc(m[0])+' ('+nf(m[1],3)+' j) : planète déjà au catalogue.</div>';}
     const oe=r.oeSig==null?'<span class="note">pas assez de passages</span>':oeBad?'<span class="badline">✗ creux pairs '+pct(r.dEven)+' et impairs '+pct(r.dOdd)+' différents : sans doute deux étoiles, période réelle double</span>':'<span class="okline">✓ creux pairs et impairs identiques ('+pct(r.dEven)+' / '+pct(r.dOdd)+')</span>';
     const sc=r.dSec==null?'<span class="note">non mesurable</span>':secBig?'<span class="badline">✗ seconde baisse de '+pct(r.dSec)+' à mi-tour : une étoile compagne qui passe derrière</span>':r.secSig>3?'<span class="okline">✓ légère baisse de '+nf(r.dSec*1e6,0)+' ppm à mi-tour, trop faible pour une étoile : la planète très chaude passe derrière son étoile</span>':'<span class="okline">✓ rien à mi-tour</span>';
-    let nx='';if(good&&lc.meta.bjdRef===2457000){const now=Date.now()/86400000+2440587.5-2457000;let e=Math.ceil((now-r.tc)/r.P);const L=[];for(let i=0;i<3;i++,e++){const tt=r.tc+e*r.P;L.push(new Date((tt+2457000-2440587.5)*86400000).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}));}
+    let nx='';if(good&&refOK(lc.meta.bjdRef)){const RF=lc.meta.bjdRef,now=Date.now()/86400000+2440587.5-RF;let e=Math.ceil((now-r.tc)/r.P);const L=[];for(let i=0;i<3;i++,e++){const tt=r.tc+e*r.P;L.push(new Date((tt+RF-2440587.5)*86400000).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}));}
       const yrs=(now-r.tc)/365.25,errH=Math.abs(e-1)*(r.dur/Math.max(2,r.nTr))/Math.sqrt(Math.max(1,r.nTr))*24*0.25;nx='<div style="margin-top:10px"><b>🗓 Prochains passages prévus</b> (heure de Paris) : '+L.join(' · ')+'<div class="note">Calculés depuis ce seul secteur, mesuré il y a '+nf(yrs,1)+' an'+(yrs>=2?'s':'')+' : l\'heure exacte peut avoir dérivé d\'environ '+(errH<1?'moins d\'une heure':nf(errH,0)+' h')+'.</div></div>';}
     out.innerHTML=verdict+catTxt+'<div id="blsPg" class="chart"></div><div class="note">Périodogramme : chaque pic est une période possible. Le plus haut l\'emporte.</div>'+(good?'<div id="blsFold" class="chart"></div><div class="note">Courbe repliée : tous les passages superposés sur la même période. Un vrai transit forme un creux net au centre.</div>'
       +'<div class="kv"><div><small>Période</small><b>'+nf(r.P,4)+' j</b></div><div><small>Passages vus</small><b>'+r.nTr+'</b></div><div><small>Netteté (S/B)</small><b>'+nf(r.snr,1)+'</b></div><div><small>Taille estimée</small><b>'+(rs?nf(k*rs/0.10045,2)+' × Jupiter':'étoile de taille inconnue')+'</b></div></div>'
@@ -5925,7 +5943,7 @@ function findStar(){showTab('archive');const q=$('exQ');if(q){q.scrollIntoView({
 function ctoiText(e){const lc=S.lc,m=lc.meta,b=S.bls&&S.bls.sdeMax>=7&&S.bls.nTr>=2?S.bls:null,rs=m.rstar;
   return['Signalement préparé avec Exoscan '+VERSION+' (exoscan.vercel.app), le '+new Date().toLocaleString('fr-FR'),'',
     'Cible : TIC '+m.tic+(m.sector!=null?' · secteur TESS '+m.sector:'')+' · '+(m.prov||'SPOC'),
-    'Milieu du passage : BTJD '+nf(e.tCenter,4)+' (BJD '+(e.tCenter+2457000).toFixed(4)+')'+(dateTxt(e.tCenter)?' · '+dateTxt(e.tCenter)+' UTC':''),
+    'Milieu du passage : BTJD '+nf(e.tCenter,4)+' (BJD '+(e.tCenter+REF()).toFixed(4)+')'+(dateTxt(e.tCenter)?' · '+dateTxt(e.tCenter)+' UTC':''),
     'Durée : '+nf(e.durationH,2)+' h · Profondeur : '+nf(e.depth*1e6,0)+' ppm ('+pct(e.depth)+') · Score : '+nf(e.score,1),
     'Période : '+(b?nf(b.P,5)+' j (recherche BLS, '+b.nTr+' passages, pairs/impairs '+(b.oeSig!=null&&b.oeSig>3?'DIFFÉRENTS':'cohérents')+')':'inconnue (transit unique)'),
     'Rayon estimé : '+(rs&&e.radiusJup?nf(e.radiusJup,2)+' R_Jup ('+nf(e.radiusEarth,1)+' R_Terre), étoile de '+nf(rs,2)+' R_Soleil':'non calculé (rayon de l\'étoile inconnu)'),
@@ -5996,11 +6014,11 @@ async function toiHunt(){if(S.exBusy||S.busy)return;exMsg('Chargement de la list
   const c=L[Math.floor(Math.random()*L.length)];S.toiHint=c;toast('🎯 TOI-'+c.toi+' : candidat non confirmé, période attendue '+nf(c.pl_orbper,2)+' j.');
   if(await openStar(c.tid,null)){exMsg('🎯 Candidat TOI-'+c.toi+' (TIC '+c.tid+') : la NASA le soupçonne d\'être une planète, sans confirmation. Période attendue '+nf(c.pl_orbper,3)+' j, creux attendu '+nf(c.pl_trandep,0)+' ppm. Lance « Chercher une période » : si tu retrouves ces valeurs, tu apportes une vérification indépendante.');$('perCard').scrollIntoView({behavior:'smooth',block:'start'});}}
 /* ---------- Éphémérides : catalogue si possible (précis), sinon mesure Exoscan ---------- */
-function ephem(){const lc=S.lc;if(!lc||lc.meta.bjdRef!==2457000)return null;const tic=lc.meta.tic,c=tic&&S.cat[tic],b=S.bls&&S.bls.sdeMax>=9&&S.bls.nTr>=2?S.bls:null,A=x=>Array.isArray(x)?x:[];
-  if(c&&!c.loading&&!c.err){const K=A(c.planetes_confirmees).map(p=>({n:p.pl_name,P:+p.pl_orbper,T0:+p.pl_tranmid})).concat(A(c.candidats_tess).map(p=>({n:'TOI-'+p.toi,P:+p.pl_orbper,T0:+p.pl_tranmid,d:+p.pl_trandurh}))).filter(k=>k.P&&k.T0);
-    const ref=b?b.tc+2457000:S.sel&&S.sel.e?S.sel.e.tCenter+2457000:null;const k=K.find(k=>{if(b&&Math.abs(b.P/k.P-1)>0.01)return false;if(ref==null)return true;const n=Math.round((ref-k.T0)/k.P);return Math.abs(ref-(k.T0+n*k.P))<0.15;});
+function ephem(){const lc=S.lc;if(!lc||!refOK(lc.meta.bjdRef))return null;const tic=lc.meta.tic||lc.meta.catKey,c=tic&&S.cat[tic],b=S.bls&&S.bls.sdeMax>=9&&S.bls.nTr>=2?S.bls:null,A=x=>Array.isArray(x)?x:[];
+  if(c&&!c.loading&&!c.err){const K=A(c.planetes_confirmees).map(p=>({n:p.pl_name,P:+p.pl_orbper,T0:+p.pl_tranmid})).concat(A(c.candidats_tess).map(p=>({n:toiName(p),P:+p.pl_orbper,T0:+p.pl_tranmid,d:+p.pl_trandurh}))).filter(k=>k.P&&k.T0);
+    const ref=b?b.tc+REF():S.sel&&S.sel.e?S.sel.e.tCenter+REF():null;const k=K.find(k=>{if(b&&Math.abs(b.P/k.P-1)>0.01)return false;if(ref==null)return true;const n=Math.round((ref-k.T0)/k.P);return Math.abs(ref-(k.T0+n*k.P))<0.15;});
     if(k)return{P:k.P,T0:k.T0,durH:k.d||(b?b.dur*24:(S.sel?S.sel.e.durationH:2)),src:'catalogue NASA ('+k.n+')',errH:0.25};}
-  if(b){const yrs=(Date.now()/864e5+2440587.5-(b.tc+2457000))/365.25,nE=yrs*365.25/b.P,sP=(b.dur/Math.max(2,b.snr/3))/Math.max(1,b.nTr);return{P:b.P,T0:b.tc+2457000,durH:b.dur*24,src:'mesure Exoscan (un seul secteur)',errH:Math.min(999,nE*sP*24)};}
+  if(b){const yrs=(Date.now()/864e5+2440587.5-(b.tc+REF()))/365.25,nE=yrs*365.25/b.P,sP=(b.dur/Math.max(2,b.snr/3))/Math.max(1,b.nTr);return{P:b.P,T0:b.tc+REF(),durH:b.dur*24,src:'mesure Exoscan (un seul secteur)',errH:Math.min(999,nE*sP*24)};}
   return null;}
 /* ---------- Observer avec son télescope ---------- */
 const CITIES=[['Paris',48.857,2.352],['Bruxelles',50.85,4.35],['Lyon',45.76,4.84],['Marseille',43.30,5.37],['Genève',46.20,6.14],['Montréal',45.50,-73.57],['Douala',4.05,9.70],['Yaoundé',3.87,11.52],['Dakar',14.72,-17.47],['Abidjan',5.36,-4.01],['Casablanca',33.57,-7.59],['Tunis',36.81,10.18]];
@@ -6034,7 +6052,7 @@ async function obsPanel(box){box=box||$('obsBox');if(!box||!S.lc)return;const E=
 /* ---------- Dépôt officiel ExoFOP-TESS (CTOI) ---------- */
 const CTOI_COLS='target|flag|disp|discovery|candname|period|period_unc|epoch|epoch_unc|depth|depth_unc|duration|duration_unc|inc|inc_unc|imp|imp_unc|r_planet|r_planet_err|ar_star|ar_star_err|radius|radius_unc|mass|mass_unc|temp|temp_unc|insol|insol_unc|dens|dens_unc|sma|sma_unc|ecc|ecc_unc|arg_peri|arg_peri_err|time_peri|time_peri_unc|vsa|vsa_unc|tag|group|prop_period|paper|notes'.split('|');
 function ctoiFile(e){const m=S.lc.meta,b=S.bls&&S.bls.sdeMax>=9&&S.bls.nTr>=2?S.bls:null,d=new Date(),ymd=d.toISOString().slice(0,10).replace(/-/g,''),ps=(LS.get('exo.pseudo','')||'exoscan').replace(/[^A-Za-z0-9]/g,'').slice(0,20)||'exoscan';
-  const snr=b?b.snr:e.score,T0=(b?b.tc:e.tCenter)+2457000,dur=b?b.dur*24:e.durationH,dep=(b?b.depth:e.depth)*1e6,eT0=Math.max(0.0005,dur/24/(2*Math.max(3,snr))),eP=b?eT0*Math.SQRT2/Math.max(1,b.span/b.P):'';
+  const snr=b?b.snr:e.score,T0=(b?b.tc:e.tCenter)+REF(),dur=b?b.dur*24:e.durationH,dep=(b?b.depth:e.depth)*1e6,eT0=Math.max(0.0005,dur/24/(2*Math.max(3,snr))),eP=b?eT0*Math.SQRT2/Math.max(1,b.span/b.P):'';
   const v={target:'TIC'+m.tic+'.01',flag:'newctoi',disp:'PC',candname:'Exoscan',period:b?b.P.toFixed(6):'',period_unc:b?eP.toFixed(6):'',epoch:T0.toFixed(5),epoch_unc:eT0.toFixed(5),depth:Math.round(dep),depth_unc:Math.round(dep/Math.max(3,snr)),duration:dur.toFixed(3),duration_unc:(dur/Math.max(3,snr)).toFixed(3),radius:e.radiusEarth?e.radiusEarth.toFixed(2):'',tag:ymd+'_'+ps+'_exoscan',
     notes:'Found with Exoscan '+VERSION+' (exoscan.vercel.app) in TESS SPOC sector '+(m.sector==null?'?':m.sector)+(b?', BLS period over '+b.nTr+' transits, odd/even '+(b.oeSig!=null&&b.oeSig>3?'INCONSISTENT':'consistent')+', secondary '+(b.dSec!=null?Math.round(b.dSec*1e6)+' ppm':'n/a'):', single transit')+'. Exoscan verdict: '+e.verdict.code+'.'};
   return{name:'params_planet_'+ymd+'_001.txt',text:CTOI_COLS.join('|')+'\n'+CTOI_COLS.map(k=>v[k]==null?'':String(v[k]).replace(/\|/g,'/')).join('|')+'\n',v:v};}
@@ -6050,7 +6068,7 @@ function ctoiPanel(e,box){const f=ctoiFile(e),full=!!f.v.period;
 /* ---------- Communauté ---------- */
 const COM={posts:[],total:0,filter:'tous',voted:new Set(JSON.parse(LS.get('exo.voted','[]')))};
 async function comApi(o){const r=await fetch('/api/community',o?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}:{cache:'no-store'});const j=await r.json().catch(()=>({error:'réponse illisible'}));if(!r.ok||j.error)throw new Error(j.error||('réponse '+r.status));return j;}
-const comOnline=()=>/^https?:/.test(location.protocol)&&NET.web;
+const comOnline=()=>/^https?:/.test(location.protocol)&&NET.web&&!NET.base;
 async function comLoad(focus){const box=$('comFeed');if(!box)return;if(!comOnline()){box.innerHTML='<div class="disc">🌍 La communauté vit sur <a href="https://exoscan.vercel.app" target="_blank" rel="noopener">exoscan.vercel.app</a>. Ouvre la version en ligne pour voir et partager les découvertes.</div>';return;}
   box.innerHTML='<div class="empty">Chargement des découvertes de la communauté…</div>';try{const j=await comApi();COM.posts=j.posts||[];COM.total=j.total||0;}catch(err){box.innerHTML='<div class="warn">'+esc(err.message)+'</div>';return;}
   const cc=$('comCount');if(cc)cc.textContent=COM.total||'';comRender(focus);}
@@ -6076,7 +6094,7 @@ function certificate(p){const html='<!DOCTYPE html><html lang="fr"><head><meta c
   +'</table><div>Empreinte numérique (SHA-256) :</div><div class="h">'+esc(p.empreinte||'')+'</div><p class="f">Vérification : https://exoscan.vercel.app/?post='+p.id+'. Ce certificat date une antériorité au sein de la communauté Exoscan ; il ne remplace ni une confirmation scientifique ni un dépôt officiel sur ExoFOP-TESS.</p></div><script>setTimeout(()=>print(),400)<\/script></body></html>';
   const u=URL.createObjectURL(new Blob([html],{type:'text/html'})),w=window.open(u,'_blank');if(!w){const a=document.createElement('a');a.href=u;a.download='certificat-exoscan-'+p.id+'.html';document.body.append(a);a.click();a.remove();}}
 function sharePanel(e,box){if(!comOnline()){box.innerHTML='<div class="disc">🌍 Le partage se fait depuis <a href="https://exoscan.vercel.app" target="_blank" rel="noopener">exoscan.vercel.app</a>.</div>';return;}
-  const tic=S.lc.meta.tic,c=S.cat[tic],A=x=>Array.isArray(x)?x:[],noms=c&&!c.loading&&!c.err?A(c.planetes_confirmees).map(p=>p.pl_name).concat(A(c.candidats_tess).map(p=>'TOI-'+p.toi)):null;
+  const tic=S.lc.meta.tic,c=S.cat[tic],A=x=>Array.isArray(x)?x:[],noms=c&&!c.loading&&!c.err?A(c.planetes_confirmees).map(p=>p.pl_name).concat(A(c.candidats_tess).map(p=>toiName(p))):null;
   box.innerHTML='<div class="disc"><b>🌍 Partager ce signal avec la communauté</b><div class="note">Ce qui est publié : ton pseudo, l\'étoile, les mesures du signal et ta note. Rien d\'autre (ni nom, ni adresse, ni e-mail).</div>'
     +'<div class="exrow"><input id="shPseudo" maxlength="30" placeholder="Ton pseudo de chasseur" value="'+esc(LS.get('exo.pseudo',''))+'"><input id="shWeb" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"></div>'
     +'<textarea id="shNote" maxlength="600" placeholder="Ta note : ce que tu as remarqué, ce qu\'il faudrait vérifier…" style="width:100%;min-height:60px;margin-top:6px"></textarea>'
@@ -6110,12 +6128,12 @@ function blsClair(){const b=S.bls;if(!b||!(b.sdeMax>=9&&b.nTr>=2))return'';const
 /* ---------- Habillage : panneau de détail, période, multi-secteurs ---------- */
 {const _sel=select;select=function(e,n){_sel(e,n);try{const d=$('detail');if(!d||!S.lc||e.kind!==2)return;d.insertAdjacentHTML('afterbegin','');const w=$('dWhy');if(w)w.insertAdjacentHTML('afterend',enClair(e));
    const real=S.lc.meta.tic&&!S.lc.simulated,x=document.createElement('div');x.className='act42';
-   x.innerHTML=(real?'<button class="btn small primary" data-k="share">🌍 Partager à la communauté</button><button class="btn small" data-k="obs">🔭 Observer depuis chez moi</button><button class="btn small" data-k="ctoi">📤 Dépôt officiel ExoFOP</button>':'')+'<button class="btn small" data-k="lvl">'+(document.documentElement.dataset.level==='pro'?'🎈 Passer en mode Simple':'🔬 Passer en mode Passionné')+'</button>';
+   x.innerHTML=(real?'<button class="btn small primary" data-k="share">🌍 Partager à la communauté</button>':'')+(!S.lc.simulated&&(real||S.lc.meta.ra!=null)?'<button class="btn small" data-k="obs">🔭 Observer depuis chez moi</button>':'')+(real?'<button class="btn small" data-k="ctoi">📤 Dépôt officiel ExoFOP</button>':'')+'<button class="btn small" data-k="lvl">'+(document.documentElement.dataset.level==='pro'?'🎈 Passer en mode Simple':'🔬 Passer en mode Passionné')+'</button>';
    d.append(x);const pane=document.createElement('div');pane.id='pane42';d.append(pane);
    x.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='share')sharePanel(e,pane);else if(k==='obs'){pane.innerHTML='<div id="obsBox"></div>';obsPanel($('obsBox'));}else if(k==='ctoi')ctoiPanel(e,pane);else{levelSet(document.documentElement.dataset.level==='pro'?'simple':'pro');select(e,true);}pane.scrollIntoView({behavior:'smooth',block:'nearest'});});
    glossify(d);}catch(x){console.warn(x);}};
  const _bu=blsUI;blsUI=async function(){await _bu();try{const o=$('blsOut');if(!o||!S.bls)return;const b=S.bls,good=b.sdeMax>=9&&b.nTr>=2;
-   o.insertAdjacentHTML('afterbegin',blsClair());if(good){o.insertAdjacentHTML('beforeend','<div class="note x-pro" style="margin-top:8px">Détails : pic SDE '+nf(b.sdeMax,1)+' · époque BJD '+(b.tc+2457000).toFixed(4)+' · durée '+nf(b.dur*24,2)+' h · S/B '+nf(b.snr,1)+' · pairs/impairs '+(b.oeSig==null?'n/d':nf(b.oeSig,1)+' σ')+' · mi-tour '+(b.dSec==null?'n/d':nf(b.dSec*1e6,0)+' ppm ('+nf(b.secSig,1)+' σ)')+'</div><div class="exrow"><button class="btn small" id="blsObs">🔭 Quand l\'observer depuis chez moi ?</button></div><div id="obsBox2"></div>');$('blsObs').onclick=()=>obsPanel($('obsBox2'));}glossify(o);}catch(x){}};
+   o.insertAdjacentHTML('afterbegin',blsClair());if(good){o.insertAdjacentHTML('beforeend','<div class="note x-pro" style="margin-top:8px">Détails : pic SDE '+nf(b.sdeMax,1)+' · époque BJD '+(b.tc+REF()).toFixed(4)+' · durée '+nf(b.dur*24,2)+' h · S/B '+nf(b.snr,1)+' · pairs/impairs '+(b.oeSig==null?'n/d':nf(b.oeSig,1)+' σ')+' · mi-tour '+(b.dSec==null?'n/d':nf(b.dSec*1e6,0)+' ppm ('+nf(b.secSig,1)+' σ)')+'</div><div class="exrow"><button class="btn small" id="blsObs">🔭 Quand l\'observer depuis chez moi ?</button></div><div id="obsBox2"></div>');$('blsObs').onclick=()=>obsPanel($('obsBox2'));}glossify(o);}catch(x){}};
  const _rs=renderScan;renderScan=function(){_rs();try{glossify($('scanOut'));}catch(x){}};
  const _rm=renderMulti;renderMulti=function(){_rm.apply(null,arguments);try{glossify($('msBox'));}catch(x){}};}
 function exo42Bind(){glTipInit();levelSet(LS.get('exo.level','simple'));$('btnLevel').onclick=()=>{levelSet(document.documentElement.dataset.level==='pro'?'simple':'pro');if(S.sel)select(S.sel.e,true);toast(document.documentElement.dataset.level==='pro'?'🔬 Mode Passionné : toutes les valeurs techniques sont affichées.':'🎈 Mode Simple : explications en clair, sans jargon.');};
@@ -6126,10 +6144,149 @@ function exo42Bind(){glTipInit();levelSet(LS.get('exo.level','simple'));$('btnLe
 
 {const _gh=goHome;goHome=function(){_gh();try{urlSync(null);}catch(e){}};}
 
+/* ====================== EXOSCAN 4.3 : Kepler et K2, noms d'étoiles, assistant ====================== */
+const TAPQ='https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=json&query=';
+const refOK=r=>r===2457000||r===2454833;
+const REF=()=>(S.lc&&S.lc.meta.bjdRef)||2457000;
+const toiName=p=>p&&p.label?p.label:'TOI-'+(p?p.toi:'?');
+const starLbl=t=>/^\d+$/.test(String(t))?'TIC '+t:String(t);
+const lcIs=t=>!!S.lc&&(String(S.lc.meta.tic)===String(t)||S.lc.meta.catKey===String(t));
+Object.assign(DISPO,{CONFIRMED:'planète confirmée',CANDIDATE:'candidat Kepler/K2 jamais confirmé','FALSE POSITIVE':'faux positif','NOT DISPOSITIONED':'pas encore classé',REFUTED:'réfuté'});
+const MIS=r=>r&&(r.obs_collection==='Kepler'||r.obs_collection==='K2')?r.obs_collection:'TESS';
+function seqName(r,cap){const m=MIS(r),n=r.sequence_number,w=m==='Kepler'?'trimestre Q'+n:m==='K2'?'campagne C'+n:'secteur '+n;return cap?w[0].toUpperCase()+w.slice(1):w;}
+function seqWord(r,pl){const m=MIS(r);return m==='Kepler'?'trimestre'+(pl?'s':''):m==='K2'?'campagne'+(pl?'s':''):'secteur'+(pl?'s':'');}
+function seqHelp(r){const m=MIS(r);return m==='Kepler'?'Kepler a fixé la même zone du ciel pendant 4 ans : chaque trimestre couvre environ 90 jours, une mesure toutes les 30 minutes.':m==='K2'?'K2 a observé des bandes du ciel le long de l\'écliptique : chaque campagne dure environ 80 jours, une mesure toutes les 30 minutes.':'Chaque secteur est un nouveau pan de données d\'environ 27 jours.';}
+function secRowLabel(r){const m=MIS(r);return m==='TESS'?'Secteur '+r.sequence_number+' · '+(r.obs_collection==='HLSP'?'TESS-SPOC (plein champ)':'SPOC'):seqName(r,true)+' · '+m;}
+/* Noms d'étoiles « naturels » en français, avec une petite fiche */
+const FAMOUS={
+ 'alpha du centaure':{q:'alpha Centauri',f:'Le système d\'étoiles le plus proche du Soleil, à 4,4 années-lumière : deux étoiles semblables au Soleil (A et B) et la petite Proxima.'},
+ 'proxima du centaure':{q:'Proxima Centauri',f:'L\'étoile la plus proche du Soleil, à 4,2 années-lumière. Sa planète Proxima b, découverte en 2016, ne passe pas devant elle vue de la Terre : on ne la voit pas en transit.'},
+ 'sirius':{q:'Sirius',f:'L\'étoile la plus brillante du ciel nocturne, à 8,6 années-lumière. Trop brillante pour la plupart des mesures de TESS.'},
+ 'vega':{q:'Vega',f:'Une des étoiles les plus brillantes de l\'été, à 25 années-lumière, dans la Lyre.'},
+ 'betelgeuse':{q:'Betelgeuse',f:'Une supergéante rouge d\'Orion, à plusieurs centaines d\'années-lumière. Elle varie d\'éclat toute seule : pas de transit à attendre.'},
+ 'etoile polaire':{q:'Polaris',f:'L\'étoile qui indique le nord, à environ 430 années-lumière.'},
+ 'rigel':{q:'Rigel'},'aldebaran':{q:'Aldebaran'},'arcturus':{q:'Arcturus'},'altair':{q:'Altair'},'deneb':{q:'Deneb'},'antares':{q:'Antares'},'capella':{q:'Capella'},'procyon':{q:'Procyon'},'spica':{q:'Spica'},'regulus':{q:'Regulus'},'pollux':{q:'Pollux'},'castor':{q:'Castor'},'fomalhaut':{q:'Fomalhaut'},'canopus':{q:'Canopus'},
+ 'tau ceti':{q:'tau Ceti',f:'Une étoile proche (12 années-lumière) et semblable au Soleil.'},
+ 'epsilon eridani':{q:'eps Eri',f:'Une jeune étoile proche, à 10,5 années-lumière.'},
+ 'etoile de barnard':{q:'Barnard\'s star',f:'Une petite étoile rouge à 6 années-lumière, une des plus proches.'},
+ '51 pegase':{q:'51 Peg',f:'Autour d\'elle a été découverte en 1995 la première planète autour d\'une étoile semblable au Soleil (prix Nobel 2019).'},
+ 'osiris':{q:'HD 209458',f:'HD 209458 b, surnommée Osiris : la première planète vue passer devant son étoile, en 1999.'},
+ 'trappist-1':{q:'TRAPPIST-1',m:'K2',f:'Une petite étoile à 40 années-lumière entourée de 7 planètes de la taille de la Terre, qui passent toutes devant elle. K2 l\'a observée en 2016.'},
+ 'etoile de tabby':{q:'KIC 8462852',m:'Kepler',f:'L\'étoile « la plus mystérieuse de la galaxie » : des baisses de lumière irrégulières jusqu\'à 22 %, repérées dans les données Kepler par des bénévoles de Planet Hunters.'},
+ 'kepler-10':{q:'Kepler-10',m:'Kepler',f:'Kepler-10 b : la première planète rocheuse confirmée par Kepler (2011). Elle fait le tour de son étoile en moins d\'une journée.'},
+ 'kepler-16':{q:'Kepler-16',m:'Kepler',f:'Kepler-16 b tourne autour de deux soleils, comme Tatooine. Deux étoiles qui s\'éclipsent : attends-toi à de très gros creux.'},
+ 'kepler-22':{q:'Kepler-22',m:'Kepler',f:'Kepler-22 b (2011) : la première planète Kepler confirmée dans la zone habitable de son étoile.'},
+ 'kepler-186':{q:'Kepler-186',m:'Kepler',f:'Kepler-186 f (2014) : la première planète de la taille de la Terre trouvée dans la zone habitable d\'une étoile.'},
+ 'kepler-452':{q:'Kepler-452',m:'Kepler',f:'Kepler-452 b (2015), surnommée la « cousine de la Terre » : son année dure 385 jours, autour d\'une étoile proche du Soleil.'},
+ 'k2-18':{q:'K2-18',m:'K2',f:'K2-18 b : une planète de la zone habitable dans laquelle de la vapeur d\'eau a été détectée en 2019.'},
+ 'toi-700':{q:'150428135',f:'TOI-700 d (2020) : la première planète de la taille de la Terre dans une zone habitable trouvée par TESS.'},
+ 'pi mensae':{q:'261136679',f:'Pi Mensae c : la première planète annoncée par TESS (2018).'},
+ 'wasp-18':{q:'100100827',f:'WASP-18 b : une géante brûlante qui fait le tour de son étoile en 22 heures et demie.'}};
+const ALIAS={'alpha centauri':'alpha du centaure','alpha centaure':'alpha du centaure','alpha cen':'alpha du centaure','rigil kentaurus':'alpha du centaure','toliman':'alpha du centaure','proxima':'proxima du centaure','proxima centauri':'proxima du centaure','polaire':'etoile polaire','etoile du nord':'etoile polaire','polaris':'etoile polaire','barnard':'etoile de barnard','51 peg':'51 pegase','hd 209458':'osiris','tabby':'etoile de tabby','kic 8462852':'etoile de tabby','trappist 1':'trappist-1','kepler 10':'kepler-10','kepler 16':'kepler-16','kepler 22':'kepler-22','kepler 186':'kepler-186','kepler 452':'kepler-452','k2 18':'k2-18','toi 700':'toi-700','tatooine':'kepler-16','cousine de la terre':'kepler-452'};
+const normName=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
+function famous(q){const n=normName(q);const k=FAMOUS[n]?n:ALIAS[n];return k?Object.assign({key:k},FAMOUS[k]):null;}
+function factCard(fm,name){const b=$('exFact');if(!b)return;if(!fm||!fm.f){b.innerHTML='';return;}b.innerHTML='<div class="disc clair"><b>⭐ '+esc(name)+'</b><div>'+esc(fm.f)+'</div></div>';}
+/* Source de données (TESS, Kepler, K2) */
+S.src=LS.get('exo.src','TESS');
+function srcSet(m){S.src=m;LS.set('exo.src',m);document.querySelectorAll('#exSrc button').forEach(b=>b.classList.toggle('on',b.dataset.src===m));const q=$('exQ');if(q)q.placeholder=m==='Kepler'?'Kepler-186, KIC 8462852, étoile de Tabby…':m==='K2'?'K2-18, TRAPPIST-1, EPIC 201367065…':'Numéro TIC ou nom d\'étoile (ex. Alpha du Centaure, Pi Mensae, 261136679)';}
+/* Recherche Kepler / K2 */
+async function kId(q,m){q=String(q).trim();const num=/(\d{5,})/.exec(q);if(num&&/^(kic|epic|kplr|ktwo)?[\s:#-]*\d{5,}$/i.test(q))return num[1];
+  const A=x=>Array.isArray(x)?x:[];
+  if(m==='Kepler'){const k=/^kepler[\s-]*(\d+)/i.exec(q);if(k)for(const L of['b','c','d','e']){const r=A(JSON.parse(await NET.text(TAPQ+encodeURIComponent("select kepid from cumulative where kepler_name='Kepler-"+k[1]+" "+L+"'"))));if(r.length&&r[0].kepid)return String(r[0].kepid);}}
+  if(m==='K2'){const h=q.replace(/[^A-Za-z0-9 .\-]/g,'').slice(0,40);try{const r=A(JSON.parse(await NET.text(TAPQ+encodeURIComponent("select epic_hostname from k2pandc where hostname='"+h+"'")))).find(x=>x.epic_hostname);if(r)return(/\d+/.exec(r.epic_hostname)||[])[0];}catch(e){}}
+  const n=await mast({service:'Mast.Name.Lookup',params:{input:q,format:'json'}}),rc=n.resolvedCoordinate&&n.resolvedCoordinate[0];if(!rc)return null;
+  const d=0.005,dr=d/Math.max(0.05,Math.cos(rc.decl*D2R));const r=await mast({service:'Mast.Caom.Filtered',format:'json',params:{columns:'target_name,s_ra,s_dec',filters:[{paramName:'obs_collection',values:[m]},{paramName:'dataproduct_type',values:['timeseries']},{paramName:'s_ra',values:[{min:rc.ra-dr,max:rc.ra+dr}]},{paramName:'s_dec',values:[{min:rc.decl-d,max:rc.decl+d}]}]}});
+  const t=(r.data||[]).map(x=>String(x.target_name)).find(x=>/^(kplr|ktwo)\d+$/.test(x));return t?String(+t.slice(4)):null;}
+async function kRows(id,m){const lbl=(m==='Kepler'?'KIC ':'EPIC ')+id;
+  if(m==='Kepler'){const o=await mast({service:'Mast.Caom.Filtered',format:'json',params:{columns:'obsid,obs_id',filters:[{paramName:'obs_collection',values:['Kepler']},{paramName:'target_name',values:['kplr'+String(id).padStart(9,'0')]},{paramName:'dataproduct_type',values:['timeseries']}]}});
+    const ob=(o.data||[]).find(x=>/_lc_/.test(x.obs_id));if(!ob)return[];const p=await mast({service:'Mast.Caom.Products',format:'json',params:{obsid:ob.obsid}}),seen=new Set();
+    return(p.data||[]).filter(x=>/_llc\.fits$/.test(String(x.productFilename))).map(x=>({sequence_number:+((/Q(\d+)/.exec(x.description||'')||[])[1]),obs_collection:'Kepler',provenance_name:'Kepler',t_exptime:1800,dataURL:x.dataURI,target_name:lbl})).filter(x=>isFinite(x.sequence_number)&&!seen.has(x.sequence_number)&&seen.add(x.sequence_number)).sort((a,b)=>a.sequence_number-b.sequence_number);}
+  const o=await mast({service:'Mast.Caom.Filtered',format:'json',params:{columns:LCCOLS,filters:[{paramName:'obs_collection',values:['K2']},{paramName:'target_name',values:['ktwo'+id]},{paramName:'dataproduct_type',values:['timeseries']}]}});
+  return(o.data||[]).filter(x=>/_llc\.fits$/.test(String(x.dataURL))).map(x=>Object.assign({},x,{obs_collection:'K2',t_exptime:1800,target_name:lbl})).sort((a,b)=>a.sequence_number-b.sequence_number);}
+async function kSearch(q,m){if(S.exBusy)return;exBusy(true);$('exRes').innerHTML='';
+  try{exMsg('Recherche de « '+q+' » dans les archives '+m+'…');const id=await kId(q,m);
+    if(!id)throw new UserError('Aucune observation '+m+' pour « '+q+' ». '+(m==='Kepler'?'Kepler n\'a regardé qu\'un petit coin du ciel, entre le Cygne et la Lyre.':'K2 n\'a regardé que des bandes du ciel le long du chemin du Soleil.')+' Essaie la source TESS, qui couvre presque tout le ciel.');
+    exMsg('Liste des observations '+m+' de '+(m==='Kepler'?'KIC ':'EPIC ')+id+'…');const rows=await kRows(id,m);exBusy(false);exRender((m==='Kepler'?'KIC ':'EPIC ')+id,rows);return;}
+  catch(err){exMsg(err instanceof UserError?err.message:NET.why(err),true);}exBusy(false);}
+{const _es=exSearch;exSearch=async function(q){q=String(q||'').trim();if(!q)return _es(q);const fm=famous(q);let m=S.src||'TESS';
+  if(/^(kic|kplr)\b|^kepler[\s-]*\d/i.test(q))m='Kepler';else if(/^(epic|ktwo)\b|^k2[\s-]*\d/i.test(q))m='K2';
+  if(fm){factCard(fm,q);if(fm.m)m=fm.m;q=fm.q;if(fm.m&&fm.m!==S.src)srcSet(fm.m);}else factCard(null);
+  if(/^(KIC|EPIC) \d+$/.test(q)&&S.exTic===q&&S.exRows&&!S.exBusy)return;
+  if(m==='TESS'){await _es(q);if(fm&&S.exTic==null&&$('exMsg').className==='warn')exMsg($('exMsg').textContent+' Les étoiles très brillantes comme celle-ci saturent souvent les capteurs de TESS.',true);return;}
+  return kSearch(q,m);};}
+/* Catalogues Kepler (KOI) et K2 */
+{const _cat=catalog;catalog=async function(key){key=String(key);const A=x=>Array.isArray(x)?x:[];
+  if(/^KIC /.test(key)){const id=key.slice(4),L=A(JSON.parse(await NET.text(TAPQ+encodeURIComponent('select kepoi_name,kepler_name,koi_disposition,koi_period,koi_time0bk,koi_duration from cumulative where kepid='+id))));
+    return{consulte_le:new Date().toISOString(),source:'NASA Exoplanet Archive (table cumulative des KOI Kepler)',planetes_confirmees:L.filter(x=>x.koi_disposition==='CONFIRMED'&&x.kepler_name).map(x=>({pl_name:x.kepler_name,pl_orbper:x.koi_period,pl_tranmid:x.koi_time0bk+2454833,disc_year:null})),
+      candidats_tess:L.filter(x=>!(x.koi_disposition==='CONFIRMED'&&x.kepler_name)).map(x=>({toi:x.kepoi_name,label:x.kepoi_name,tfopwg_disp:x.koi_disposition,pl_orbper:x.koi_period,pl_tranmid:x.koi_time0bk+2454833,pl_trandurh:x.koi_duration}))};}
+  if(/^EPIC /.test(key)){const L=A(JSON.parse(await NET.text(TAPQ+encodeURIComponent("select pl_name,disposition,pl_orbper,pl_tranmid,pl_trandur from k2pandc where epic_hostname='"+key+"'")))),by={};
+    L.forEach(x=>{const b=by[x.pl_name];const sc=(x.pl_tranmid?2:0)+(x.pl_orbper?1:0);if(!b||sc>b.sc)by[x.pl_name]=Object.assign({sc:sc},x);});const U=Object.values(by);
+    return{consulte_le:new Date().toISOString(),source:'NASA Exoplanet Archive (table K2 planètes et candidats)',planetes_confirmees:U.filter(x=>x.disposition==='CONFIRMED').map(x=>({pl_name:x.pl_name,pl_orbper:x.pl_orbper,pl_tranmid:x.pl_tranmid,disc_year:null})),
+      candidats_tess:U.filter(x=>x.disposition!=='CONFIRMED').map(x=>({toi:x.pl_name,label:x.pl_name,tfopwg_disp:x.disposition,pl_orbper:x.pl_orbper,pl_tranmid:x.pl_tranmid,pl_trandurh:x.pl_trandur}))};}
+  return _cat(key);};}
+/* Candidat Kepler jamais confirmé, tiré au hasard */
+async function koiHunt(){if(S.exBusy||S.busy)return;srcSet('Kepler');exMsg('Chargement des candidats Kepler jamais confirmés…');let L;
+  try{L=JSON.parse(await NET.text(TAPQ+encodeURIComponent("select kepid,kepoi_name,koi_period,koi_depth,koi_duration from cumulative where koi_disposition='CANDIDATE'")));}catch(err){exMsg(NET.why(err),true);return;}
+  L=(Array.isArray(L)?L:[]).filter(x=>x.kepid&&x.koi_period>0.5&&x.koi_period<40&&x.koi_depth>500);if(!L.length){exMsg('Liste vide.',true);return;}const c=L[Math.floor(Math.random()*L.length)];
+  toast('🎯 '+c.kepoi_name+' : candidat Kepler jamais confirmé, période attendue '+nf(c.koi_period,2)+' j.');showTab('archive');$('exQ').value='KIC '+c.kepid;await exSearch('KIC '+c.kepid);
+  if(S.exRows&&S.exRows.length){const r=S.exRows[Math.floor(Math.random()*S.exRows.length)];await exLoad(r);await waitScan();
+    exMsg('🎯 '+c.kepoi_name+' (KIC '+c.kepid+') : candidat Kepler jamais confirmé. Période attendue '+nf(c.koi_period,3)+' j, creux attendu '+nf(c.koi_depth,0)+' ppm, durée '+nf(c.koi_duration,1)+' h. Lance « Chercher une période » pour vérifier.');}}
+async function waitScan(ms){const t0=Date.now();await sleep(150);while(Date.now()-t0<(ms||150000)&&(S.busy||S.exBusy||(S.lc&&!S.scan)))await sleep(300);}
+/* Ouvrir une étoile (TESS, Kepler ou K2) et un pan de données */
+openStar=async function(id,sec,quiet){id=String(id).trim();id=/^(KIC|EPIC)\s*\d+$/i.test(id)?id.toUpperCase().replace(/\s+/,' '):id.replace(/\D/g,'');if(!NET.ok()){toast('Connexion à la NASA indisponible ici.',true);return false;}
+  if(!quiet)showTab('archive');$('exQ').value=id;for(let k=0;k<3&&S.exTic!==id;k++){if(k)await sleep(2500*k);await exSearch(id);}
+  if(S.exTic!==id||!S.exRows||!S.exRows.length)return false;const row=sec!=null?S.exRows.find(r=>String(r.sequence_number)===String(sec)):S.exRows[S.exRows.length-1];if(!row){toast('Pan de données '+sec+' introuvable pour '+starLbl(id)+'.',true);return false;}
+  for(let k=0;k<3&&!(lcIs(id)&&String(S.lc.meta.sector)===String(row.sequence_number));k++){if(k)await sleep(2500*k);await exLoad(row);}
+  if(!lcIs(id))return false;showTab('hunt');await waitScan();if(!S.scan)await scan();return true;};
+{const _dl=deepLink;deepLink=async function(){const q=new URLSearchParams(location.search),et=q.get('etoile');if(et){await openStar(et,q.get('n'));return;}return _dl();};}
+urlSync=function(lc){if(!/^https?:/.test(location.protocol)||!window.history||!history.replaceState||NET.base)return;try{const m=lc&&!lc.simulated?lc.meta:null,q=m&&m.tic?'?tic='+m.tic+(m.sector!=null?'&secteur='+m.sector:''):m&&m.catKey?'?etoile='+encodeURIComponent(m.catKey)+(m.sector!=null?'&n='+m.sector:''):'';history.replaceState(null,'',location.pathname+q);}catch(e){}};
+/* Connexion : sur la version en ligne ou depuis l'artefact (relais exoscan.vercel.app) */
+webProbe=async function(){if(!/^https?:/.test(location.protocol))return;const own=/exoscan\.vercel\.app$|localhost|127\.0\.0\.1/.test(location.hostname);
+  for(const base of own?['']:['https://exoscan.vercel.app']){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000),r=await fetch(base+'/api/ping',{cache:'no-store',signal:c.signal});clearTimeout(t);if(r.ok){const j=await r.json();if(j&&j.ok){NET.base=base;NET.web=true;netPing();if(S.sel)renderDisc(S.sel.e);return;}}}catch(e){}}};
+/* ---------- Assistant (version artefact) ---------- */
+const CHAT={sample:null,msgs:[],busy:false};
+function scanSummary(){const lc=S.lc;if(!lc)return{etat:'aucune courbe chargée'};const m=lc.meta,sc=S.scan,key=m.tic||m.catKey,c=key&&S.cat[key];
+  return{etoile:lc.simulated?'démo simulée':starLbl(key||'?'),mission:m.mission||'TESS',pan:m.sector,mesures:S.prep?S.prep.nGood:null,taille_etoile_soleils:m.rstar,
+    signaux:sc?sc.events.slice(0,5).map(e=>({rang:e.rank,verdict:e.verdict.label,explication:e.verdict.why,jour:+e.tCenter.toFixed(3),date:dateTxt(e.tCenter)||null,duree_h:+e.durationH.toFixed(2),baisse_pct:+(e.depth*100).toFixed(3),rayon_jupiter:e.radiusJup?+e.radiusJup.toFixed(2):null})):'pas encore analysé',
+    catalogue:c&&!c.loading&&!c.err?{planetes:(c.planetes_confirmees||[]).map(p=>p.pl_name+' ('+nf(p.pl_orbper,3)+' j)'),candidats:(c.candidats_tess||[]).map(p=>toiName(p)+' : '+(DISPO[p.tfopwg_disp]||p.tfopwg_disp||'?')+(p.pl_orbper?', '+nf(p.pl_orbper,3)+' j':''))}:'non consulté',
+    periode:S.bls?(S.bls.sdeMax>=9&&S.bls.nTr>=2?{jours:+S.bls.P.toFixed(5),passages:S.bls.nTr,baisse_pct:+(S.bls.depth*100).toFixed(3),pairs_impairs_coherents:!(S.bls.oeSig>3),eclipse_secondaire_ppm:S.bls.dSec==null?null:Math.round(S.bls.dSec*1e6)}:'aucune période nette'):'pas encore cherchée'};}
+async function catWait(){const m=S.lc&&S.lc.meta,key=m&&(m.tic||m.catKey);if(!key||!NET.ok())return;if(!S.cat[key])try{S.cat[key]=await catalog(key);}catch(e){}for(let i=0;i<20&&S.cat[key]&&S.cat[key].loading;i++)await sleep(250);}
+const CHAT_TOOLS=[
+ {name:'chercher_etoile',description:'Cherche une étoile dans les archives NASA et liste ses pans de données. Accepte un nom courant en français ou en anglais (Alpha du Centaure, étoile de Tabby, Véga…), un nom de planète hôte (Kepler-186, K2-18, TRAPPIST-1, TOI-700), un numéro TIC, KIC ou EPIC.',inputSchema:{type:'object',properties:{nom:{type:'string'},mission:{type:'string',enum:['TESS','Kepler','K2'],description:'Facultatif. TESS par défaut ; Kepler ou K2 pour les anciennes missions.'}},required:['nom']},
+  async execute(i){if(i.mission)srcSet(i.mission);await exSearch(i.nom);const R=S.exRows||[];return{etoile:S.exTic?starLbl(S.exTic):null,source:S.src,message:$('exMsg').textContent,fiche:($('exFact')||{}).textContent||null,pans:R.map(r=>seqName(r)).slice(0,40)};}},
+ {name:'charger_et_analyser',description:'Télécharge un pan de données de l\'étoile trouvée (secteur TESS, trimestre Kepler ou campagne K2) puis lance la détection. Sans numéro : le plus récent.',inputSchema:{type:'object',properties:{numero:{type:'number'}}},
+  async execute(i){const R=S.exRows||[];if(!R.length)throw new Error('Cherche d\'abord une étoile.');const r=i.numero!=null?R.find(x=>+x.sequence_number===+i.numero):R[R.length-1];if(!r)throw new Error('Numéro introuvable. Disponibles : '+R.map(x=>x.sequence_number).join(', '));await exLoad(r);await waitScan();if(S.scan&&S.scan.events.length)select(S.scan.events[0],true);await catWait();return scanSummary();}},
+ {name:'etoile_au_hasard',description:'Tire une étoile au hasard, la télécharge et l\'analyse.',inputSchema:{type:'object',properties:{}},async execute(){showTab('hunt');await newNasa();await waitScan();await catWait();return scanSummary();}},
+ {name:'candidat_a_confirmer',description:'Choisit au hasard un candidat planète officiel jamais confirmé (TESS ou Kepler), le télécharge et l\'analyse.',inputSchema:{type:'object',properties:{mission:{type:'string',enum:['TESS','Kepler']}}},async execute(i){if(i.mission==='Kepler')await koiHunt();else{await toiHunt();}await waitScan();await catWait();return Object.assign({indice:$('exMsg').textContent},scanSummary());}},
+ {name:'chercher_periode',description:'Cherche si le même creux revient (période de la planète) dans la courbe chargée, avec les tests pair/impair et éclipse secondaire.',inputSchema:{type:'object',properties:{}},async execute(){if(!S.prep)throw new Error('Aucune courbe chargée.');await blsUI();await catWait();return scanSummary();}},
+ {name:'scanner_tous_les_pans',description:'Analyse tous les pans de données de l\'étoile trouvée et cherche un signal qui revient sur plusieurs années.',inputSchema:{type:'object',properties:{}},async execute(){if(!S.exRows||!S.exRows.length)throw new Error('Cherche d\'abord une étoile.');showTab('archive');await exAll(S.exTic,S.exRows);await sleep(2500);return{bilan:($('msBox').innerText||'').slice(0,2500)};}},
+ {name:'etat_actuel',description:'Donne l\'étoile chargée, les signaux, le catalogue et la période déjà trouvés.',inputSchema:{type:'object',properties:{}},async execute(){await catWait();return scanSummary();}},
+ {name:'observer_depuis',description:'Calcule quand la planète de la courbe chargée sera visible de nuit depuis une ville.',inputSchema:{type:'object',properties:{ville:{type:'string'}}},async execute(i){if(i.ville){const c=CITIES.find(x=>normName(x[0])===normName(i.ville));if(c)LS.set('exo.loc',JSON.stringify({name:c[0],lat:c[1],lon:c[2]}));}let b=$('obsChat');if(!b){b=document.createElement('div');b.id='obsChat';($('detail')||document.body).append(b);}await obsPanel(b);return{resultat:b.innerText.slice(0,1500),villes_connues:CITIES.map(x=>x[0])};}},
+ {name:'reglages',description:'Change l\'affichage : thème jour ou nuit, mode simple ou passionné, onglet affiché.',inputSchema:{type:'object',properties:{theme:{type:'string',enum:['jour','nuit']},niveau:{type:'string',enum:['simple','passionne']},onglet:{type:'string',enum:['hunt','space','archive','history','signals','watch','stars','settings','learn']}}},async execute(i){if(i.theme)themeSet(i.theme==='jour'?'light':'dark');if(i.niveau)levelSet(i.niveau==='passionne'?'pro':'simple');if(i.onglet)showTab(i.onglet);return{ok:true};}},
+ {name:'demo',description:'Charge la démonstration (données simulées) et l\'analyse.',inputSchema:{type:'object',properties:{}},async execute(){$('btnDemo').click();await sleep(200);await waitScan();if(!S.scan)await scan();return scanSummary();}}];
+const CHAT_SYS='Tu es l\'assistant d\'Exoscan, une application qui cherche des planètes dans les mesures des télescopes spatiaux TESS, Kepler et K2 de la NASA. Tu agis directement dans l\'application avec tes outils, puis tu expliques le résultat. Règles : réponds en français, chaleureux, court, avec quelques emojis ; n\'utilise jamais le tiret cadratin ; ne donne aucune mesure qui ne vient pas d\'un outil ; dis clairement si une planète est déjà connue au catalogue ; explique simplement (comparaisons du quotidien) sauf si on te demande du technique. Si on te demande une étoile, appelle chercher_etoile puis charger_et_analyser. Les noms courants d\'étoiles en français sont acceptés tels quels par les outils. Si une étoile n\'a pas de données, explique pourquoi et propose une alternative.';
+function chatAdd(role,text){const L=$('chatLog'),d=document.createElement('div');d.className='cmsg '+role;d.textContent=text;L.append(d);L.scrollTop=L.scrollHeight;return d;}
+async function chatSend(txt){txt=String(txt||'').trim();if(!txt||CHAT.busy)return;CHAT.busy=true;$('chatIn').value='';chatAdd('user',txt);const out=chatAdd('bot','…');
+  CHAT.msgs.push({role:'user',content:(CHAT.msgs.length?'':CHAT_SYS+'\n\nPremière demande : ')+txt});
+  try{const r=await CHAT.sample(CHAT.msgs,{tools:CHAT_TOOLS.map(t=>({name:t.name,description:t.description,inputSchema:t.inputSchema,execute:async inp=>{out.dataset.tool=t.name;out.textContent='⚙ '+t.description.split('.')[0]+'…';try{return await t.execute(inp||{});}catch(e){return{erreur:String(e&&e.message||e)};}}})),cache:false,onText:o=>{out.textContent=o.text;$('chatLog').scrollTop=1e9;}});
+    out.textContent=r.text||'(pas de réponse)';CHAT.msgs.push({role:'assistant',content:r.text||'…'});if(CHAT.msgs.length>16)CHAT.msgs.splice(1,2);}
+  catch(e){CHAT.msgs.pop();out.textContent=e&&e.code==='not_granted'?'Il faut autoriser l\'assistant à utiliser Claude pour continuer.':e&&e.code==='rate_limited'?'Trop de demandes d\'un coup, réessaie dans un moment.':'⚠ '+String(e&&e.message||e);}
+  CHAT.busy=false;}
+async function chatInit(){if(!(window.claude&&typeof claude.use==='function'))return;let s=null;try{s=await claude.use('sample');}catch(e){}if(!s)return;CHAT.sample=s;
+  const f=document.createElement('button');f.id='chatFab';f.innerHTML='💬 Assistant';const b=document.createElement('div');b.id='chatBox';b.className='hidden';
+  b.innerHTML='<div class="chead"><b>🤖 Assistant Exoscan</b><span class="note">Parle-lui comme à un astronome</span><button class="btn small" id="chatX" aria-label="Fermer">✕</button></div><div id="chatLog"><div class="cmsg bot">Bonjour 👋 Dis-moi ce que tu veux chercher, en français. Par exemple « Regarde Alpha du Centaure », « Analyse l\'étoile de Tabby dans Kepler » ou « Trouve-moi un candidat à confirmer ».</div></div><div id="chatSug"></div><form id="chatForm"><input id="chatIn" autocomplete="off" placeholder="Ta demande…"><button class="btn primary" type="submit">➤</button></form>';
+  document.body.append(f,b);const sug=['Cherche une planète autour d\'Alpha du Centaure','Analyse l\'étoile de Tabby dans Kepler','Trouve-moi un candidat à confirmer','Cherche la période et explique simplement','Quand l\'observer depuis Douala ?'];
+  $('chatSug').innerHTML=sug.map(x=>'<button class="chip">'+esc(x)+'</button>').join('');$('chatSug').querySelectorAll('button').forEach(x=>x.onclick=()=>chatSend(x.textContent));
+  f.onclick=()=>{b.classList.toggle('hidden');if(!b.classList.contains('hidden'))$('chatIn').focus();};$('chatX').onclick=()=>b.classList.add('hidden');$('chatForm').onsubmit=ev=>{ev.preventDefault();chatSend($('chatIn').value);};}
+function exo43Bind(){srcSet(S.src);document.querySelectorAll('#exSrc button').forEach(b=>b.onclick=()=>srcSet(b.dataset.src));
+  [['Kepler-10','Kepler'],['Kepler-186','Kepler'],['Kepler-452','Kepler'],['Kepler-16','Kepler'],['Étoile de Tabby','Kepler'],['K2-18','K2'],['TRAPPIST-1','K2']].forEach(p=>{const b=document.createElement('button');b.className='btn small';b.textContent=p[0];b.onclick=()=>{srcSet(p[1]);$('exQ').value=p[0];exSearch(p[0]);};$('exPicksK').append(b);});
+  const dl=$('starNames');if(dl)dl.innerHTML=Object.keys(FAMOUS).map(k=>'<option value="'+esc(k.replace(/(^|[\s-])\S/g,x=>x.toUpperCase()).replace('Etoile','Étoile').replace('Pegase','Pégase').replace('Vega','Véga').replace('Betelgeuse','Bételgeuse'))+'">').join('');
+  $('exKoi').onclick=koiHunt;chatInit();}
+
 exInit();
 $('btnHome').onclick=goHome;pvBind();$('btnLogo').onclick=goHome;$('qHome').onclick=goHome;
 $('qRescan').onclick=()=>{if(S.lc&&!S.busy){S.scan=null;S.sel=null;$('detail').innerHTML='<div class="empty">Nouveau scan en cours…</div>';drawMain(true);scan();}};
-$('qNew').onclick=()=>{showTab('hunt');newNasa();};exo41Bind();exo42Bind();
+$('qNew').onclick=()=>{showTab('hunt');newNasa();};exo41Bind();exo42Bind();exo43Bind();
 $('qSector').onclick=()=>{const t=S.lc&&S.lc.meta.tic;if(t){$('exQ').value=t;exSearch(t);showTab('archive');}};
 $('qImport').onclick=()=>$('file').click();
 $('btnCurl').onclick=curlTest;skyAnim();
