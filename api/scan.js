@@ -7,7 +7,8 @@ import { parseFits, prepare, blsRun, blsVet } from './_engine.js';
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });
 const MAST = 'https://mast.stsci.edu/api/v0/invoke', DL = 'https://mast.stsci.edu/api/v0.1/Download/file?uri=';
 const TAP = 'https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=json&query=';
-const BUDGET = 30000, MAXGOAL = 300, STALE = 90000;
+// La plateforme coupe les chaînes d'appels à soi-même au bout de quelques maillons : chaque tranche travaille donc longtemps (4 minutes) et enregistre un point d'étape toutes les 40 secondes.
+const BUDGET = 240000, MAXGOAL = 300, STALE = 100000, CHECKPOINT = 40000;
 const okId = s => typeof s === 'string' && /^[a-z0-9]{12,24}$/.test(s);
 
 // Chaque état est un fichier neuf, jamais réécrit : pas de lecture périmée, et deux tranches ne peuvent pas écrire le même numéro.
@@ -25,7 +26,7 @@ async function known() {
 
 async function step(id, seq) {
   const job = await load(jp(id, seq)); if (!job || job.status !== 'run') return job;
-  const t0 = Date.now(); let cat = null; try { cat = await known(); } catch { cat = {}; }
+  const t0 = Date.now(); let cur = seq, lastSave = t0, cat = null; try { cat = await known(); } catch { cat = {}; }
   while (Date.now() - t0 < BUDGET && job.done < job.goal) {
     let rows; try { const r = await mast({ service: 'Mast.Caom.Filtered', format: 'json', pagesize: 100, page: job.page, params: { columns: 'obs_collection,target_name,sequence_number,t_exptime,dataURL', filters: [{ paramName: 'obs_collection', values: ['TESS'] }, { paramName: 'dataproduct_type', values: ['timeseries'] }, { paramName: 'provenance_name', values: ['SPOC'] }, { paramName: 'sequence_number', values: [job.sector] }, { paramName: 't_exptime', values: [{ min: 100, max: 130 }] }] } }); rows = (r.data || []).filter(x => /-s_lc\.fits$/.test(String(x.dataURL || ''))); }
     catch (e) { job.msg = 'Archive NASA injoignable, nouvelle tentative au prochain passage.'; break; }
@@ -38,11 +39,12 @@ async function step(id, seq) {
         job.done++;
         if (b.ok) { const V = blsVet(b, lc, p); if (V.faux) job.rej[V.code] = (job.rej[V.code] || 0) + 1; else { const k = cat[tic]; job.hits.unshift({ tic, sector: job.sector, type: 'periode', P: +b.P.toFixed(4), depth: V.depth, nTr: b.nTr, snr: +b.snr.toFixed(1), rj: V.m.rj || null, ok: V.nOk, fragile: V.fragile, connu: k ? 'TOI-' + k.split('|')[0] + ' (' + k.split('|')[1] + ')' : null }); } }
       } catch (e) { job.errs++; }
+      if (Date.now() - lastSave > CHECKPOINT) { lastSave = Date.now(); job.updated = lastSave; job.seq = cur + 1; try { await save(jp(id, cur + 1), Object.assign({}, job, { idx: job.idx + 1 })); cur++; } catch { return null; } }
     }
     if (job.idx >= rows.length) { job.page++; job.idx = 0; }
   }
-  job.updated = Date.now(); job.seq = seq + 1; if (job.done >= job.goal) { job.status = 'done'; job.msg = job.msg || 'Terminé.'; }
-  try { await save(jp(id, seq + 1), job); } catch { try { await new Promise(r => setTimeout(r, 800)); await save(jp(id, seq + 1), job); } catch { return null; } }      // une autre tranche a déjà écrit cet état : on s'efface
+  job.updated = Date.now(); job.seq = cur + 1; if (job.done >= job.goal) { job.status = 'done'; job.msg = job.msg || 'Terminé.'; }
+  try { await save(jp(id, cur + 1), job); } catch { try { await new Promise(r => setTimeout(r, 800)); await save(jp(id, cur + 1), job); } catch { return null; } }      // une autre tranche a déjà écrit cet état : on s'efface
   return job;
 }
 // lance la tranche suivante sans attendre sa fin : elle vit sa vie dans sa propre exécution
@@ -59,7 +61,7 @@ async function handler(req) {
     if (req.method === 'GET') { const id = u.searchParams.get('id'); if (!okId(id)) return J({ error: 'identifiant invalide' }, 400); const job = await latest(id); if (!job) return J({ error: 'scan introuvable' }, 404);
       if (job.status === 'run' && Date.now() - (job.updated || 0) > STALE) waitUntil(kick(req, id, job.seq));   // relance si la chaîne s'est interrompue
       return J(job); }
-    if (req.method === 'POST' && u.searchParams.get('step')) { const id = u.searchParams.get('step'), seq = parseInt(u.searchParams.get('seq'), 10); if (!okId(id) || !(seq >= 0 && seq < 2000)) return J({ error: 'identifiant invalide' }, 400); const job = await step(id, seq); if (job && job.status === 'run') await kick(req, id, job.seq);   // on attend que la relance soit partie avant de rendre la main
+    if (req.method === 'POST' && u.searchParams.get('step')) { const id = u.searchParams.get('step'), seq = parseInt(u.searchParams.get('seq'), 10); if (!okId(id) || !(seq >= 0 && seq < 5000)) return J({ error: 'identifiant invalide' }, 400); const job = await step(id, seq); if (job && job.status === 'run') await kick(req, id, job.seq);   // on attend que la relance soit partie avant de rendre la main
       return J({ ok: true, done: job ? job.done : 0 }); }
     if (req.method === 'POST') {
       const body = await req.json().catch(() => ({})), sector = parseInt(body.sector, 10), goal = Math.min(MAXGOAL, parseInt(body.goal, 10) || 0);
