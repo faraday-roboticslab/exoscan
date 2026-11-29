@@ -5945,6 +5945,8 @@ function flatten(t,f,win){const n=t.length,bw=0.05,t0=t[0],nb=Math.ceil((t[n-1]-
 async function blsRun(t,f0,prog){const f=flatten(t,f0,1.0),n=t.length,T0=t[0],span=t[n-1]-t[0];let mu=0;for(let i=0;i<n;i++)mu+=f[i];mu/=n;const y=new Float64Array(n);let v=0;for(let i=0;i<n;i++){y[i]=f[i]-mu;v+=y[i]*y[i];}const sig=Math.sqrt(v/n);
   const pMin=0.3,pMax=Math.max(pMin*2,span/2),dl=0.45*(1/24)/span,NP=Math.min(30000,Math.ceil(Math.log(pMax/pMin)/dl)),per=new Float64Array(NP),pow=new Float64Array(NP),info=new Array(NP);
   const durs=[1,1.5,2,3,4,6,8,12];const sb=new Float64Array(1600),cb=new Float64Array(1600);let last=performance.now();
+  const powAt=P=>{const NB=Math.min(1600,Math.max(60,Math.ceil(P*24/0.5)));sb.fill(0,0,NB);cb.fill(0,0,NB);for(let i=0;i<n;i++){let ph=((t[i]-T0)/P)%1;const b=(ph*NB)|0;sb[b]+=y[i];cb[b]++;}
+    let best=0,bi=0,bw=0;for(const dh of durs){if(dh/24>0.12*P)continue;const w=Math.max(1,Math.round(dh/24/P*NB));let s=0,c=0;for(let j=0;j<w;j++){s+=sb[j];c+=cb[j];}for(let j=0;j<NB;j++){if(c>3&&s<0){const p=s*s/(c*(1-c/n));if(p>best){best=p;bi=j;bw=w;}}const a=j,b2=(j+w)%NB;s+=sb[b2]-sb[a];c+=cb[b2]-cb[a];}}return[best,bi,bw,NB];};
   for(let k=0;k<NP;k++){const P=pMin*Math.exp(k*Math.log(pMax/pMin)/(NP-1));per[k]=P;const NB=Math.min(1600,Math.max(60,Math.ceil(P*24/0.5)));sb.fill(0,0,NB);cb.fill(0,0,NB);
     for(let i=0;i<n;i++){let ph=((t[i]-T0)/P)%1;const b=(ph*NB)|0;sb[b]+=y[i];cb[b]++;}
     let best=0,bi=0,bw=0;for(const dh of durs){if(dh/24>0.12*P)continue;const w=Math.max(1,Math.round(dh/24/P*NB));let s=0,c=0;for(let j=0;j<w;j++){s+=sb[j];c+=cb[j];}
@@ -5975,6 +5977,8 @@ async function blsRun(t,f0,prog){const f=flatten(t,f0,1.0),n=t.length,T0=t[0],sp
   return{kb:kb,ok:eps.size>=2&&passed&&((sdeF>=7&&snrF>=10)||(sdeF>=9&&snrF>=7)||snrF>=30),per:per,sde:sde,P:P,tc:tc0,dur:dur,depth:depth,snr:snrF,nTr:eps.size,sdeMax:sdeF,dOdd:dOdd,dEven:dEven,oeSig:(dOdd!=null&&dEven!=null)?Math.abs(dOdd-dEven)/Math.hypot(eO,eE):null,dSec:dSec,secSig:dSec!=null?dSec/eS:null,sig:sig,span:span,fd:f}};
   /* correction d'alias : creux identique à mi-phase => période/2 ; un passage sur deux vide => période×2 */
   let r=meas(kb);for(let it=0;it<3;it++){let k2=-1;let half=false;if(r.dSec!=null&&r.secSig>3&&r.dSec>0.4*r.depth&&r.dSec<1.6*r.depth){k2=near(r.P/2);half=true;}else if(r.dOdd!=null&&r.dEven!=null&&r.oeSig>4&&Math.min(r.dOdd,r.dEven)<0.3*Math.max(r.dOdd,r.dEven))k2=near(r.P*2);if(k2<0||k2===r.kb)break;const r2=meas(k2);if(r2.nTr<2)break;if(half&&r2.oeSig!=null&&r2.oeSig>5&&Math.min(r2.dOdd,r2.dEven)<0.75*Math.max(r2.dOdd,r2.dEven))break;r=r2;}
+  /* affinage : la grille de recherche est trop large pour bien superposer des dizaines de passages */
+  {const kb=r.kb,P0=per[kb];let bp=pow[kb],bP=P0,bI=info[kb];for(let q=-40;q<=40;q++){if(!q)continue;const o=powAt(P0*(1+q*0.0001));if(o[0]>bp){bp=o[0];bP=P0*(1+q*0.0001);bI=[o[1],o[2],o[3]];}}if(bP!==P0){const sv=[per[kb],info[kb]];per[kb]=bP;info[kb]=bI;const r3=meas(kb);if(r3.nTr>=2&&r3.snr>=r.snr)r=r3;else{per[kb]=sv[0];info[kb]=sv[1];}}}
   return r;}
 async function blsUI(){if(!S.prep||S.blsBusy)return;S.blsBusy=true;const b=$('btnBls'),tx=$('blsTxt'),out=$('blsOut'),p=S.prep,lc=S.lc;b.disabled=true;
   try{const t0=performance.now();const r=await blsRun(p.tG,p.fG,v=>{tx.textContent='Recherche de la période… '+Math.round(v*100)+' %';});S.bls=r;
