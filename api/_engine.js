@@ -67,7 +67,7 @@ function flatten(t,f,win){const n=t.length,bw=0.05,t0=t[0],nb=Math.ceil((t[n-1]-
   const md=B.map(a=>{if(!a.length)return NaN;a.sort((x,y)=>x-y);return a[a.length>>1];}),h=Math.round(win/2/bw),tr=new Float64Array(nb);
   for(let j=0;j<nb;j++){const v=[];for(let k=Math.max(0,j-h);k<=Math.min(nb-1,j+h);k++)if(isFinite(md[k]))v.push(md[k]);v.sort((x,y)=>x-y);tr[j]=v.length?v[v.length>>1]:NaN;}
   const o=new Float64Array(n);for(let i=0;i<n;i++){const r=tr[((t[i]-t0)/bw)|0];o[i]=isFinite(r)&&r>0?f[i]/r:f[i];}return o;}
-async function blsRun(t,f0,prog){const f=flatten(t,f0,1.0),n=t.length,T0=t[0],span=t[n-1]-t[0];let mu=0;for(let i=0;i<n;i++)mu+=f[i];mu/=n;const y=new Float64Array(n);let v=0;for(let i=0;i<n;i++){y[i]=f[i]-mu;v+=y[i]*y[i];}const sig=Math.sqrt(v/n);
+async function blsRun(t,f0,prog,win){const f=flatten(t,f0,win||1.0),n=t.length,T0=t[0],span=t[n-1]-t[0];let mu=0;for(let i=0;i<n;i++)mu+=f[i];mu/=n;const y=new Float64Array(n);let v=0;for(let i=0;i<n;i++){y[i]=f[i]-mu;v+=y[i]*y[i];}const sig=Math.sqrt(v/n);
   const pMin=0.3,pMax=Math.max(pMin*2,span/2),dl=0.45*(1/24)/span,NP=Math.min(30000,Math.ceil(Math.log(pMax/pMin)/dl)),per=new Float64Array(NP),pow=new Float64Array(NP),info=new Array(NP);
   const durs=[1,1.5,2,3,4,6,8,12];const sb=new Float64Array(1600),cb=new Float64Array(1600);let last=performance.now();
   const powAt=P=>{const NB=Math.min(1600,Math.max(60,Math.ceil(P*24/0.5)));sb.fill(0,0,NB);cb.fill(0,0,NB);for(let i=0;i<n;i++){let ph=((t[i]-T0)/P)%1;const b=(ph*NB)|0;sb[b]+=y[i];cb[b]++;}
@@ -99,7 +99,7 @@ async function blsRun(t,f0,prog){const f=flatten(t,f0,1.0),n=t.length,T0=t[0],sp
   const out=co?so/co:1,depth=ci?out-si/ci:0,dOdd=odd[1]?out-odd[0]/odd[1]:null,dEven=even[1]?out-even[0]/even[1]:null,dSec=sec[1]?out-sec[0]/sec[1]:null;
   const eO=odd[1]?sig/Math.sqrt(odd[1]):1,eE=even[1]?sig/Math.sqrt(even[1]):1,eS=sec[1]?sig/Math.sqrt(sec[1]):1;
   const snrF=ci?depth/(sig/Math.sqrt(ci)):0,sdeF=Math.max(sde[kb],sde[kb0]),passed=!!check(kb);
-  return{kb:kb,ok:eps.size>=2&&passed&&((sdeF>=7&&snrF>=10)||(sdeF>=9&&snrF>=7)||snrF>=30||(sdeF>=4.5&&snrF>=14)),per:per,sde:sde,P:P,tc:tc0,dur:dur,depth:depth,snr:snrF,nTr:eps.size,sdeMax:sdeF,dOdd:dOdd,dEven:dEven,oeSig:(dOdd!=null&&dEven!=null)?Math.abs(dOdd-dEven)/Math.hypot(eO,eE):null,dSec:dSec,secSig:dSec!=null?dSec/eS:null,sig:sig,span:span,fd:f}};
+  return{kb:kb,ok:eps.size>=2&&passed&&((sdeF>=7&&snrF>=10)||(sdeF>=9&&snrF>=7)||snrF>=30||(sdeF>=4.5&&snrF>=14)),per:per,sde:sde,P:P,tc:tc0,dur:dur,depth:depth,snr:snrF,nTr:eps.size,sdeMax:sdeF,sdeP:sde[kb],dOdd:dOdd,dEven:dEven,oeSig:(dOdd!=null&&dEven!=null)?Math.abs(dOdd-dEven)/Math.hypot(eO,eE):null,dSec:dSec,secSig:dSec!=null?dSec/eS:null,sig:sig,span:span,fd:f}};
   /* correction d'alias : creux identique à mi-phase => période/2 ; un passage sur deux vide => période×2 */
   let r=meas(kb);for(let it=0;it<3;it++){let k2=-1;let half=false;if(r.dSec!=null&&r.secSig>3&&r.dSec>0.4*r.depth&&r.dSec<1.6*r.depth){k2=near(r.P/2);half=true;}else if(r.dOdd!=null&&r.dEven!=null&&r.oeSig>4&&Math.min(r.dOdd,r.dEven)<0.3*Math.max(r.dOdd,r.dEven))k2=near(r.P*2);if(k2<0||k2===r.kb)break;const r2=meas(k2);if(r2.nTr<2)break;if(half&&r2.oeSig!=null&&r2.oeSig>5&&Math.min(r2.dOdd,r2.dEven)<0.75*Math.max(r2.dOdd,r2.dEven))break;r=r2;}
   /* affinage : la grille de recherche est trop large pour bien superposer des dizaines de passages */
@@ -167,7 +167,7 @@ function blsVet(r,lc,p){const C=[],add=(id,label,ok,txt)=>C.push({id:id,label:la
   if(durR!=null&&durR>1.05){sc+=2;soft.push('le passage dure trop longtemps pour une planète autour de cette étoile');}
   if(M.snrRed!=null&&M.snrRed<10){sc+=2;soft.push('le signal dépasse à peine les ondulations de l\'étoile');}
   M.soft=sc;const V={checks:C,m:M,depth:depth,etoiles:oeBad||secBig||vBad||sizeBad,ailleurs:cenBad,douteux:bkgBad||redBad,soft:soft,softScore:sc};return vetSum(V);}
-function vetSum(V){const C=V.checks;V.faux=V.etoiles||V.ailleurs||V.douteux;V.code=V.etoiles?'etoiles':V.ailleurs?'ailleurs':V.douteux?'douteux':'candidat';V.nOk=C.filter(x=>x.ok===true).length;V.nBad=C.filter(x=>x.ok===false).length;V.nNa=C.filter(x=>x.ok==null).length;V.fragile=!V.faux&&(V.softScore||0)>=2;V.tier=V.faux?'rejete':V.fragile?'aconfirmer':'serieux';return V;}
+function vetSum(V){const C=V.checks;V.faux=V.etoiles||V.ailleurs||V.douteux;V.code=V.etoiles?'etoiles':V.ailleurs?'ailleurs':V.douteux?'douteux':'candidat';V.nOk=C.filter(x=>x.ok===true).length;V.nBad=C.filter(x=>x.ok===false).length;V.nNa=C.filter(x=>x.ok==null).length;V.thin=V.nOk<3;if(V.thin&&!V.faux){V.soft=V.soft||[];V.soft.push('trop peu de contrôles ont pu être mesurés ('+V.nOk+' sur '+C.length+')');}V.fragile=!V.faux&&((V.softScore||0)>=2||V.thin);V.tier=V.faux?'rejete':V.fragile?'aconfirmer':'serieux';return V;}
 function rhoStar(m){const R=m&&m.rstar;if(!R)return null;if(m.logg!=null&&m.logg>2.5&&m.logg<5.6)return{rho:Math.pow(10,m.logg-4.438)/R,sur:true};return{rho:Math.pow(R,-1.75),sur:false};}
 function transitDur(P,rho,k,b){const aR=4.2064*Math.cbrt(rho)*Math.pow(P,2/3),x=Math.sqrt(Math.max(0,(1+k)*(1+k)-b*b))/aR;return P/Math.PI*Math.asin(Math.min(1,x));}
 const MASKS={standard:{bits:175,txt:'Standard : drapeaux graves de la mission (masque binaire 175)'},strict:{bits:-1,txt:'Strict : toute mesure portant un drapeau non nul'},none:{bits:0,txt:'Aucun : tous les points mesurés sont gardés'}};
@@ -311,4 +311,4 @@ function coreFactory(){
   }
   return{detect:detect,periodogram:periodogram,median:median,lb:lb};
 }
-export {parseFits,prepare,blsRun,blsVet};
+export {parseFits,prepare,blsRun,blsVet,vetSum};

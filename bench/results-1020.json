@@ -1,0 +1,68 @@
+{
+ "date": "29 nov. 2026",
+ "version": "4.11",
+ "n": 1020,
+ "nP": 377,
+ "nF": 319,
+ "nH": 324,
+ "net": {
+  "n": 277,
+  "exact": 247
+ },
+ "petites": {
+  "n": 49,
+  "exact": 29
+ },
+ "pl": {
+  "n": 268,
+  "serieux": 220,
+  "aconfirmer": 31,
+  "rejete": 17
+ },
+ "fp": {
+  "n": 252,
+  "rejete": 129,
+  "aconfirmer": 74,
+  "serieux": 49
+ },
+ "inv": {
+  "n": 443,
+  "signaux": 80,
+  "serieux": 1,
+  "aconfirmer": 15
+ },
+ "hz": {
+  "n": 324,
+  "signaux": 87,
+  "serieux": 0,
+  "aconfirmer": 4
+ },
+ "rates": {
+  "autre période retenue": 10,
+  "mauvaise période, signal sous le seuil": 11,
+  "bonne période, signal sous le seuil": 7,
+  "multiple de la période": 2
+ },
+ "lots": {
+  "reglage": 406,
+  "validation": 328,
+  "test": 286
+ },
+ "pistes_v5": {
+  "verdict": "non retenu",
+  "test": {
+   "n": 286,
+   "detection_avant": "71/76",
+   "detection_apres": "70/76",
+   "planetes_serieux_avant": "66/77",
+   "planetes_serieux_apres": "61/75",
+   "planetes_rejetees_avant": "3/77",
+   "planetes_rejetees_apres": "5/75",
+   "fp_serieux_avant": "12/69",
+   "fp_serieux_apres": "11/73",
+   "hasard_signaux_avant": "27/100",
+   "hasard_signaux_apres": "18/100",
+   "inversees_serieux_apres": "5/286"
+  }
+ }
+}

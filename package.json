@@ -9,5 +9,8 @@
     "@vercel/functions": "^2.0.0"
   },
   "author": "William Elong (Faraday Lab)",
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "scripts": {
+    "test": "node tests/parity.mjs && node tests/synthetic.mjs"
+  }
 }
