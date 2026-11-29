@@ -307,6 +307,7 @@ html.busy #busyBar{opacity:1}html.busy #busyPill{opacity:1;transform:translate(-
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes busyslide{from{background-position:-40% 0}to{background-position:140% 0}}
 @media (prefers-reduced-motion:reduce){#busyBar,#busyPill .orb::after,#busyPill .orb i{animation-duration:4s}}
 </style>
+<style id="exo46">.vetHead{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px;font-size:14.5px}.vetBar{display:inline-flex;gap:3px;margin-left:auto}.vetBar i{width:18px;height:6px;border-radius:3px;background:var(--mut);opacity:.35}.vetBar i.y{background:var(--ok);opacity:1}.vetBar i.n{background:var(--red);opacity:1}#vetList li{padding:5px 0;border-top:1px solid var(--line)}#vetList li:first-child{border-top:0}.checks .w{color:var(--am)}</style>
 <style id="exo42">
 html[data-theme=light] header #btnHome:hover,html[data-theme=light] nav button:hover,html[data-theme=light] .btn:hover{color:var(--txt)}
 html[data-theme=light] .btn.primary:hover,html[data-theme=light] .btn.amber:hover{color:#04101f}
@@ -4884,7 +4885,7 @@ three/build/three.module.js:
 </script>
 <script>
 'use strict';
-const VERSION='4.4.0';
+const VERSION='4.5.0';
 /* ====================== CŒUR DE CALCUL (partagé avec le Web Worker) ====================== */
 function coreFactory(){
   function median(arr){const a=Float64Array.from(arr).sort();const n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):NaN;}
@@ -5091,7 +5092,7 @@ function parseFits(buf,name){
   if(P.PROCVER)prov+=' · '+P.PROCVER;
   const sys=H.c.TIMESYS||P.TIMESYS,ref=(H.c.BJDREFI||0)+(H.c.BJDREFF||0),tunit=String(col('TIME').unit||'').trim();
   let tr='';if(ref)tr='BJD − '+ref+(ref===2457000?' (BTJD)':'');else tr=tunit||'jours';if(sys)tr+=', échelle '+sys;if(H.c.TIMEREF)tr+=', référence '+String(H.c.TIMEREF).toLowerCase();
-  lc.meta={tic:tic,sector:sector,prov:prov,timeRef:tr,bjdRef:ref||null,object:P.OBJECT||null,camera:P.CAMERA,ccd:P.CCD,exposureD:H.c.EXPOSURE,columns:C.map(x=>x.name),telescope:P.TELESCOP||null,rstar:typeof P.RADIUS==='number'&&P.RADIUS>0?P.RADIUS:null,teff:typeof P.TEFF==='number'?P.TEFF:null,tmag:typeof P.TESSMAG==='number'?P.TESSMAG:typeof P.KEPMAG==='number'?P.KEPMAG:null,mission:mission,catKey:kid?(mission==='Kepler'?'KIC ':'EPIC ')+kid:null,ra:typeof P.RA_OBJ==='number'?P.RA_OBJ:null,dec:typeof P.DEC_OBJ==='number'?P.DEC_OBJ:null};
+  lc.meta={tic:tic,sector:sector,prov:prov,timeRef:tr,bjdRef:ref||null,object:P.OBJECT||null,camera:P.CAMERA,ccd:P.CCD,exposureD:H.c.EXPOSURE,columns:C.map(x=>x.name),telescope:P.TELESCOP||null,rstar:typeof P.RADIUS==='number'&&P.RADIUS>0?P.RADIUS:null,teff:typeof P.TEFF==='number'?P.TEFF:null,tmag:typeof P.TESSMAG==='number'?P.TESSMAG:typeof P.KEPMAG==='number'?P.KEPMAG:null,mission:mission,catKey:kid?(mission==='Kepler'?'KIC ':'EPIC ')+kid:null,crowd:typeof H.c.CROWDSAP==='number'?H.c.CROWDSAP:null,ra:typeof P.RA_OBJ==='number'?P.RA_OBJ:null,dec:typeof P.DEC_OBJ==='number'?P.DEC_OBJ:null};
   lc.warn=warn;return lc;
 }
 function parseCsv(text,name){
@@ -5231,7 +5232,7 @@ function prepare(lc,maskMode){
   if(!sorted)throw new UserError('Les temps ne sont pas dans l\'ordre croissant. Trie le fichier par temps avant de l\'importer.');
   let tS=null,fS=null,rS=null;if(lc.sap){const tt=[],ff=[],rr=[];for(let i=0;i<n;i++)if(st[i]===1&&isFinite(lc.sap[i])){tt.push(lc.t[i]);rr.push(lc.sap[i]);ff.push(lc.sap[i]/medS);}tS=Float64Array.from(tt);fS=Float64Array.from(ff);rS=Float64Array.from(rr);}
   const dts=[];for(let i=1;i<nG;i++)dts.push(tG[i]-tG[i-1]);const cad=CORE.median(dts),thr=Math.max(4*cad,0.5/24),gaps=[];for(let i=1;i<nG;i++)if(tG[i]-tG[i-1]>thr)gaps.push([tG[i-1],tG[i]]);
-  return{st:st,n:n,nGood:nG,nQual:nQ,nNaN:nN,med:med,tG:tG,fG:fG,rG:rG,tB:tB,fB:fB,rB:rB,tS:tS,fS:fS,rS:rS,cad:cad,gaps:gaps,mask:maskMode,bits:bits};
+  return{st:st,n:n,nGood:nG,nQual:nQ,nNaN:nN,med:med,medS:medS,tG:tG,fG:fG,rG:rG,tB:tB,fB:fB,rB:rB,tS:tS,fS:fS,rS:rS,cad:cad,gaps:gaps,mask:maskMode,bits:bits};
 }
 function save(blobText,name,type){S.lastExport={name:name,type:type,text:blobText};if(S.dl){S.dl.save({filename:name,data:blobText}).catch(e=>{if(!e||e.code!=='declined')$('progTxt').textContent='Export impossible dans cette vue ('+(e&&e.code||'erreur')+').';});return;}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([blobText],{type:type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);S.lastExport={name:name,type:type,text:blobText};}
 
@@ -5976,17 +5977,16 @@ async function blsRun(t,f0,prog){const f=flatten(t,f0,1.0),n=t.length,T0=t[0],sp
 async function blsUI(){if(!S.prep||S.blsBusy)return;S.blsBusy=true;const b=$('btnBls'),tx=$('blsTxt'),out=$('blsOut'),p=S.prep,lc=S.lc;b.disabled=true;
   try{const t0=performance.now();const r=await blsRun(p.tG,p.fG,v=>{tx.textContent='Recherche de la période… '+Math.round(v*100)+' %';});S.bls=r;
     tx.textContent=nf(r.per.length,0)+' périodes testées de '+nf(r.per[0],1)+' à '+nf(r.per[r.per.length-1],1)+' jours en '+nf((performance.now()-t0)/1000,1)+' s.';
-    const good=r.ok,oeBad=r.oeSig!=null&&r.oeSig>3,secBig=r.dSec!=null&&r.secSig>3&&r.dSec>0.1*r.depth;const k=Math.sqrt(Math.max(0,r.depth)),rs=lc.meta.rstar;
+    const good=r.ok,V=good?blsVet(r,lc,p):null;S.blsVet=V;const k=Math.sqrt(Math.max(0,V?V.depth:r.depth)),rs=lc.meta.rstar;const VT={candidat:'✅ Période trouvée : le même creux revient '+r.nTr+' fois et passe tous les contrôles.',etoiles:'⚠ Période trouvée, mais ça ressemble à deux étoiles qui s\'éclipsent.',ailleurs:'⚠ Période trouvée, mais la baisse vient d\'une étoile voisine.',douteux:'⚠ Période trouvée, mais le signal est fragile : bruit de l\'étoile ou de l\'instrument.'};
     let verdict=!good?'<div class="disc"><b>〰 Pas de période nette dans ce secteur.</b><div>Aucun signal ne revient au moins deux fois avec assez de netteté (force du pic '+nf(r.sdeMax,1)+', netteté '+nf(r.snr,1)+'). La planète, s\'il y en a une, tourne peut-être trop lentement pour passer deux fois en '+nf(r.span,0)+' jours : essaie « Autre secteur ».</div></div>'
-      :'<div class="disc '+(oeBad||secBig?'known':'new')+'"><b>'+(oeBad||secBig?'⚠ Période trouvée, mais ça ressemble à deux étoiles qui s\'éclipsent.':'🔁 Période trouvée : le même creux revient '+r.nTr+' fois.')+'</b><div>Un tour en <b>'+nf(r.P,4)+' jours</b> ('+durTxt(r.P*24)+'), creux de '+pct(r.depth)+' sur '+durTxt(r.dur*24)+'.</div></div>';
+      :'<div class="disc '+(V.faux?'known':'new')+'"><b>'+VT[V.code]+'</b><div>Un tour en <b>'+nf(r.P,4)+' jours</b> ('+durTxt(r.P*24)+'), creux de '+pct(r.depth)+' sur '+durTxt(r.dur*24)+'.</div></div>';
     const cat=lc.meta.tic&&S.cat[lc.meta.tic];let catTxt='';if(good&&cat&&!cat.loading&&!cat.err){const all=(cat.planetes_confirmees||[]).map(x=>[x.pl_name,+x.pl_orbper]).concat((cat.candidats_tess||[]).map(x=>[toiName(x),+x.pl_orbper]));const m=all.find(x=>x[1]&&[0.5,1,2].some(q=>Math.abs(r.P/(x[1]*q)-1)<0.01));if(m)catTxt='<div class="note okline">📚 Cette période correspond à '+esc(m[0])+' ('+nf(m[1],3)+' j) : planète déjà au catalogue.</div>';}
-    const oe=r.oeSig==null?'<span class="note">pas assez de passages</span>':oeBad?'<span class="badline">✗ creux pairs '+pct(r.dEven)+' et impairs '+pct(r.dOdd)+' différents : sans doute deux étoiles, période réelle double</span>':'<span class="okline">✓ creux pairs et impairs identiques ('+pct(r.dEven)+' / '+pct(r.dOdd)+')</span>';
-    const sc=r.dSec==null?'<span class="note">non mesurable</span>':secBig?'<span class="badline">✗ seconde baisse de '+pct(r.dSec)+' à mi-tour : une étoile compagne qui passe derrière</span>':r.secSig>3?'<span class="okline">✓ légère baisse de '+nf(r.dSec*1e6,0)+' ppm à mi-tour, trop faible pour une étoile : la planète très chaude passe derrière son étoile</span>':'<span class="okline">✓ rien à mi-tour</span>';
     let nx='';if(good&&refOK(lc.meta.bjdRef)){const RF=lc.meta.bjdRef,now=Date.now()/86400000+2440587.5-RF;let e=Math.ceil((now-r.tc)/r.P);const L=[];for(let i=0;i<3;i++,e++){const tt=r.tc+e*r.P;L.push(new Date((tt+RF-2440587.5)*86400000).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}));}
       const yrs=(now-r.tc)/365.25,errH=Math.abs(e-1)*(r.dur/Math.max(2,r.nTr))/Math.sqrt(Math.max(1,r.nTr))*24*0.25;nx='<div style="margin-top:10px"><b>🗓 Prochains passages prévus</b> (heure de Paris) : '+L.join(' · ')+'<div class="note">Calculés depuis ce seul secteur, mesuré il y a '+nf(yrs,1)+' an'+(yrs>=2?'s':'')+' : l\'heure exacte peut avoir dérivé d\'environ '+(errH<1?'moins d\'une heure':nf(errH,0)+' h')+'.</div></div>';}
     out.innerHTML=verdict+catTxt+'<div id="blsPg" class="chart"></div><div class="note">Périodogramme : chaque pic est une période possible. Le plus haut l\'emporte.</div>'+(good?'<div id="blsFold" class="chart"></div><div class="note">Courbe repliée : tous les passages superposés sur la même période. Un vrai transit forme un creux net au centre.</div>'
-      +'<div class="kv"><div><small>Période</small><b>'+nf(r.P,4)+' j</b></div><div><small>Passages vus</small><b>'+r.nTr+'</b></div><div><small>Netteté (S/B)</small><b>'+nf(r.snr,1)+'</b></div><div><small>Taille estimée</small><b>'+(rs?nf(k*rs/0.10045,2)+' × Jupiter':'étoile de taille inconnue')+'</b></div></div>'
-      +'<ul class="checks" style="margin-top:10px"><li><span><b>Pairs / impairs</b> '+oe+'</span></li><li><span><b>Mi-tour (éclipse secondaire)</b> '+sc+'</span></li></ul>'+nx:'');
+      +'<div class="kv"><div><small>Période</small><b>'+nf(r.P,4)+' j</b></div><div><small>Passages vus</small><b>'+r.nTr+'</b></div><div><small>Netteté (S/B)</small><b>'+nf(r.snr,1)+'</b></div><div><small>Taille estimée</small><b>'+(rs?(k*rs/0.10045>=0.3?nf(k*rs/0.10045,2)+' × Jupiter':nf(k*rs/0.10045*11.209,1)+' × Terre'):'étoile de taille inconnue')+'</b></div></div>'
+      +'<div class="vetHead"><b>🛡 '+V.nOk+' contrôle'+(V.nOk>1?'s':'')+' réussi'+(V.nOk>1?'s':'')+' sur '+(V.nOk+V.nBad)+'</b>'+(V.nNa?'<span class="note">'+V.nNa+' non mesurable'+(V.nNa>1?'s':'')+' sur ce fichier</span>':'')+'<span class="vetBar">'+V.checks.map(c=>'<i class="'+(c.ok===true?'y':c.ok===false?'n':'u')+'"></i>').join('')+'</span></div><ul class="checks" id="vetList">'+V.checks.map(c=>'<li><span class="k '+(c.ok===true?'y">✓':c.ok===false?'n">✗':'u">–')+'</span><span><b>'+esc(c.label)+'</b> <span class="note">'+esc(c.txt)+'</span></span></li>').join('')+'<li id="vetNb"><span class="k u">…</span><span><b>Étoiles voisines</b> <span class="note">recherche dans le catalogue…</span></span></li></ul>'+nx:'');
+    if(good)vetNbUI(lc,V);
     new Chart($('blsPg'),{noZoom:true}).set({series:[{t:Array.from(r.per),y:Array.from(r.sde),color:'#8fb8ff',line:true,lw:1.3,r:0}],vlines:[{t:r.P,color:'#ffb648'}],xl:'Période (jours)',yl:'Force du pic',fmtY:v=>nf(v,0),fmtTip:(s,i)=>'Période '+nf(s.t[i],3)+' j · pic '+nf(s.y[i],1)});
     if(good){const ft=[],fy=[],n=p.tG.length,w=Math.max(2.5*r.dur,3/24);for(let i=0;i<n;i++){let d=((p.tG[i]-r.tc)/r.P%1+1.5)%1-0.5;d*=r.P;if(Math.abs(d)<w){ft.push(d*24);fy.push(r.fd?r.fd[i]:p.fG[i]);}}const ix=ft.map((_,i)=>i).sort((a,b)=>ft[a]-ft[b]),T1=ix.map(i=>ft[i]),Y1=ix.map(i=>fy[i]);
       const NB=60,bt=[],by=[];for(let j=0;j<NB;j++){const a=-w*24+j*2*w*24/NB,b2=a+2*w*24/NB;let s2=0,c2=0;for(let i=0;i<T1.length;i++)if(T1[i]>=a&&T1[i]<b2){s2+=Y1[i];c2++;}if(c2){bt.push((a+b2)/2);by.push(s2/c2);}}
@@ -6192,7 +6192,7 @@ function enClair(e){const re=e.radiusEarth,N=e.depth>0?Math.round(1/e.depth):nul
     +'<li>⏱ Le passage a duré <b>'+durTxt(e.durationH)+'</b>, à peu près '+durLike(e.durationH)+'.</li>'
     +(re?'<li>📏 L\'objet qui passe ferait environ <b>'+(re<1.5?'la taille de la Terre':re<2.5?nf(re,1)+' fois la Terre (une « super-Terre »)':re<6?nf(re,1)+' fois la Terre, comme Neptune':re<15?nf(re/11.2,1)+' fois Jupiter, une géante gazeuse':nf(re/11.2,1)+' fois Jupiter : trop gros pour une planète')+'</b>.</li>':'')+'</ul>'+(re?sizeSvg(re):'')+'</div>';}
 function blsClair(){const b=S.bls;if(!b||!(b.ok))return'';const h=b.P*24;
-  return'<div class="disc clair x-simple"><b>🗣 En clair</b><div>Cet objet fait le tour de son étoile en <b>'+(h<48?nf(h,1)+' heures':nf(b.P,1)+' jours')+'</b> : une année là-bas dure '+(b.P<1?'<b>moins d\'une de nos journées</b> !':b.P<88?'beaucoup moins que celle de Mercure (88 jours).':'plus longtemps que celle de Mercure.')+' Il est donc '+(b.P<10?'tout près de son étoile, et sûrement brûlant.':'à bonne distance de son étoile.')+'</div><div class="note">Les deux tests du bas vérifient que ce n\'est pas un couple d\'étoiles qui se cachent l\'une l\'autre.</div></div>';}
+  return'<div class="disc clair x-simple"><b>🗣 En clair</b><div>Cet objet fait le tour de son étoile en <b>'+(h<48?nf(h,1)+' heures':nf(b.P,1)+' jours')+'</b> : une année là-bas dure '+(b.P<1?'<b>moins d\'une de nos journées</b> !':b.P<88?'beaucoup moins que celle de Mercure (88 jours).':'plus longtemps que celle de Mercure.')+' Il est donc '+(b.P<10?'tout près de son étoile, et sûrement brûlant.':'à bonne distance de son étoile.')+'</div><div class="note">Les contrôles du bas vérifient que ce n\'est ni un couple d\'étoiles, ni une étoile voisine, ni un défaut de l\'instrument.</div></div>';}
 /* ---------- Habillage : panneau de détail, période, multi-secteurs ---------- */
 {const _sel=select;select=function(e,n){_sel(e,n);try{const d=$('detail');if(!d||!S.lc||e.kind!==2)return;d.insertAdjacentHTML('afterbegin','');const w=$('dWhy');if(w)w.insertAdjacentHTML('afterend',enClair(e));
    const real=S.lc.meta.tic&&!S.lc.simulated,x=document.createElement('div');x.className='act42';
@@ -6317,7 +6317,7 @@ function scanSummary(){const lc=S.lc;if(!lc)return{etat:'aucune courbe chargée'
   return{etoile:lc.simulated?'démo simulée':starLbl(key||'?'),mission:m.mission||'TESS',pan:m.sector,mesures:S.prep?S.prep.nGood:null,taille_etoile_soleils:m.rstar,
     signaux:sc?sc.events.slice(0,5).map(e=>({rang:e.rank,verdict:e.verdict.label,explication:e.verdict.why,jour:+e.tCenter.toFixed(3),date:dateTxt(e.tCenter)||null,duree_h:+e.durationH.toFixed(2),baisse_pct:+(e.depth*100).toFixed(3),rayon_jupiter:e.radiusJup?+e.radiusJup.toFixed(2):null})):'pas encore analysé',
     catalogue:c&&!c.loading&&!c.err?{planetes:(c.planetes_confirmees||[]).map(p=>p.pl_name+' ('+nf(p.pl_orbper,3)+' j)'),candidats:(c.candidats_tess||[]).map(p=>toiName(p)+' : '+(DISPO[p.tfopwg_disp]||p.tfopwg_disp||'?')+(p.pl_orbper?', '+nf(p.pl_orbper,3)+' j':''))}:'non consulté',
-    periode:S.bls?(S.bls.ok?{jours:+S.bls.P.toFixed(5),passages:S.bls.nTr,baisse_pct:+(S.bls.depth*100).toFixed(3),pairs_impairs_coherents:!(S.bls.oeSig>3),eclipse_secondaire_ppm:S.bls.dSec==null?null:Math.round(S.bls.dSec*1e6)}:'aucune période nette'):'pas encore cherchée'};}
+    periode:S.bls?(S.bls.ok?{jours:+S.bls.P.toFixed(5),passages:S.bls.nTr,baisse_pct:+(S.bls.depth*100).toFixed(3),pairs_impairs_coherents:!(S.bls.oeSig>3),verdict_controles:S.blsVet?S.blsVet.code:null,controles_rates:S.blsVet?S.blsVet.checks.filter(c=>c.ok===false).map(c=>c.label):[],eclipse_secondaire_ppm:S.bls.dSec==null?null:Math.round(S.bls.dSec*1e6)}:'aucune période nette'):'pas encore cherchée'};}
 async function catWait(){const m=S.lc&&S.lc.meta,key=m&&(m.tic||m.catKey);if(!key||!NET.ok())return;if(!S.cat[key])try{S.cat[key]=await catalog(key);}catch(e){}for(let i=0;i<20&&S.cat[key]&&S.cat[key].loading;i++)await sleep(250);}
 const CHAT_TOOLS=[
  {name:'chercher_etoile',description:'Cherche une étoile dans les archives NASA et liste ses pans de données. Accepte un nom courant en français ou en anglais (Alpha du Centaure, étoile de Tabby, Véga…), un nom de planète hôte (Kepler-186, TRAPPIST-1, TOI-700), un numéro TIC ou KIC.',inputSchema:{type:'object',properties:{nom:{type:'string'},mission:{type:'string',enum:['TESS','Kepler'],description:'Facultatif. TESS par défaut ; Kepler pour l\'ancienne mission (2009-2013).'}},required:['nom']},
@@ -6479,6 +6479,80 @@ function benchRender(){const box=$('benchBox');if(!box||typeof BENCH_RESULTS==='
    +(()=>{const P=BENCH_RESULTS.res.filter(x=>x.kind==='planete'&&x.nettete_attendue>=10&&x.passages_attendus>=2),c=k=>Math.round(100*P.filter(k).length/P.length);return '<div class="note">Progrès mesuré sur les mêmes étoiles : la version précédente du moteur retrouvait '+c(x=>x.v1_trouvee&&x.v1_harm!=null)+' % des planètes nettes (dont '+c(x=>x.v1_trouvee&&x.v1_harm===1)+' % à la bonne période), la version 4.4 en retrouve '+c(x=>x.periode_trouvee&&x.harmonique!=null)+' % (dont '+c(x=>x.periode_trouvee&&x.harmonique===1)+' % à la bonne période).</div>';})()+'<div class="note">Planètes vraies classées à tort « deux étoiles » : '+s.pDouble+' %. Détecteur de passages isolés : au moins un passage retrouvé pour '+s.single+' % des planètes. Données brutes téléchargeables ci-dessous, pour que chacun puisse vérifier.</div>'
    +'<div class="exrow"><button class="btn small" id="benchDl">⬇ Résultats bruts (JSON)</button></div>';
   $('benchDl').onclick=()=>save(JSON.stringify(BENCH_RESULTS,null,1),'exoscan-banc-fiabilite.json','application/json');}
+
+/* ====================== EXOSCAN 4.5 : garde-fous de la période ====================== */
+/* Tests inspirés des outils de tri professionnels (Robovetter de Kepler, LEO-Vetter pour TESS) :
+   pairs/impairs, mi-tour, taille, forme en V, bruit lent, centre de lumière, fond du ciel, voisines. */
+function vetStats(a){let s=0,n=a.length;for(const v of a)s+=v;const m=n?s/n:0;let q=0;for(const v of a)q+=(v-m)*(v-m);return{m:m,sd:n>1?Math.sqrt(q/(n-1)):0,n:n};}
+function vetTrend(t,v,win){/* médiane glissante (jours), valeurs additives */const n=t.length,bw=0.05,t0=t[0],nb=Math.ceil((t[n-1]-t0)/bw)+1,B=Array.from({length:nb},()=>[]);for(let i=0;i<n;i++)if(isFinite(v[i]))B[((t[i]-t0)/bw)|0].push(v[i]);
+  const md=B.map(a=>{if(!a.length)return NaN;a.sort((x,y)=>x-y);return a[a.length>>1];}),h=Math.round(win/2/bw),tr=new Float64Array(nb);
+  for(let j=0;j<nb;j++){const w=[];for(let k=Math.max(0,j-h);k<=Math.min(nb-1,j+h);k++)if(isFinite(md[k]))w.push(md[k]);w.sort((x,y)=>x-y);tr[j]=w.length?w[w.length>>1]:NaN;}
+  const o=new Float64Array(n);for(let i=0;i<n;i++){const r=tr[((t[i]-t0)/bw)|0];o[i]=isFinite(r)&&isFinite(v[i])?v[i]-r:NaN;}return o;}
+/* écart dans le passage / hors passage, avec une erreur qui tient compte du bruit lent (blocs de la durée du passage) */
+function vetInOut(t,v,r){const P=r.P,tc=r.tc,dur=r.dur,I=[],O=[],blocks=new Map(),eps=new Set();
+  for(let i=0;i<t.length;i++){if(!isFinite(v[i]))continue;const e=Math.round((t[i]-tc)/P),d=Math.abs(t[i]-tc-e*P);if(d<dur*0.4){I.push(v[i]);eps.add(e);}else if(d>dur){O.push(v[i]);const k=Math.floor((t[i]-t[0])/dur),b=blocks.get(k)||[0,0];b[0]+=v[i];b[1]++;blocks.set(k,b);}}
+  if(I.length<4||O.length<30)return null;const si=vetStats(I),so=vetStats(O),cnt=[...blocks.values()].map(b=>b[1]).sort((a,b)=>a-b),full=cnt[cnt.length>>1]||1;
+  const bm=[...blocks.values()].filter(b=>b[1]>=0.6*full).map(b=>b[0]/b[1]),sb=vetStats(bm),white=so.sd/Math.sqrt(Math.max(1,I.length)),red=bm.length>=8?sb.sd/Math.sqrt(Math.max(1,eps.size)):white;
+  return{delta:so.m-si.m,err:Math.max(white,red),white:white,red:red,beta:white>0?red/white:1,n:I.length,nTr:eps.size,sdOut:so.sd};}
+/* forme du creux : meilleur trapèze sur la courbe repliée ; q = part du fond plat (0 = V parfait) */
+function vetShape(t,f,r,sig){const P=r.P,tc=r.tc,dur=r.dur,W=2*dur,NB=64,sy=new Float64Array(NB),c=new Float64Array(NB);
+  for(let i=0;i<t.length;i++){const e=Math.round((t[i]-tc)/P),d=t[i]-tc-e*P;if(Math.abs(d)<W){const b=Math.min(NB-1,((d+W)/(2*W)*NB)|0);sy[b]+=f[i];c[b]++;}}
+  const X=[],Y=[],Wt=[];for(let b=0;b<NB;b++)if(c[b]>=2){X.push(-W+(b+0.5)*2*W/NB);Y.push(sy[b]/c[b]);Wt.push(c[b]/(sig*sig));}
+  if(X.length<20)return null;let best=null,bestV=null,bestU=null;
+  for(let Tm=0.7;Tm<=2.6;Tm+=0.1){const T=Tm*dur;for(let q=0;q<=0.92;q+=0.08){for(let cs=-0.25;cs<=0.2501;cs+=0.05){const c0=cs*dur;let Sw=0,Ss=0,Sss=0,Sy=0,Ssy=0,Syy=0;
+    for(let j=0;j<X.length;j++){const a=Math.abs(X[j]-c0),s=a<=q*T/2?1:a>=T/2?0:(T/2-a)/(T/2-q*T/2),w=Wt[j];Sw+=w;Ss+=w*s;Sss+=w*s*s;Sy+=w*Y[j];Ssy+=w*s*Y[j];Syy+=w*Y[j]*Y[j];}
+    const det=Sw*Sss-Ss*Ss;if(det<=0)continue;const base=(Sss*Sy-Ss*Ssy)/det,amp=(Sw*Ssy-Ss*Sy)/det;if(amp>=0)continue;const chi=Syy-base*Sy-amp*Ssy,o={chi:chi,q:q,T:T,depth:-amp,base:base};
+    if(!best||chi<best.chi)best=o;if(q<0.04&&(!bestV||chi<bestV.chi))bestV=o;if(q>=0.47&&(!bestU||chi<bestU.chi))bestU=o;}}}
+  if(!best)return null;return{q:best.q,T:best.T,depth:best.depth,vPref:bestU&&bestV?bestU.chi-bestV.chi:0,uPref:bestU&&bestV?bestV.chi-bestU.chi:0};}
+function blsVet(r,lc,p){const C=[],add=(id,label,ok,txt)=>C.push({id:id,label:label,ok:ok,txt:txt}),M={},t=p.tG,f=r.fd||p.fG,pc=v=>typeof pct==='function'?pct(v):(v*100).toFixed(2)+' %',n1=(v,d)=>typeof nf==='function'?nf(v,d):v.toFixed(d);
+  /* 1. pairs / impairs */
+  const oeBad=r.oeSig!=null&&r.oeSig>3;M.oeSig=r.oeSig;
+  add('pairs','Creux pairs et impairs identiques',r.oeSig==null?null:!oeBad,r.oeSig==null?'pas assez de passages pour comparer':oeBad?'creux pairs '+pc(r.dEven)+' et impairs '+pc(r.dOdd)+' : deux étoiles de tailles différentes, la vraie période est le double':'pairs '+pc(r.dEven)+', impairs '+pc(r.dOdd));
+  /* 2. mi-tour */
+  const secBig=r.dSec!=null&&r.secSig>3&&r.dSec>0.1*r.depth;M.secSig=r.secSig;M.secRatio=r.dSec!=null&&r.depth>0?r.dSec/r.depth:null;
+  add('mitour','Rien à mi-tour',r.dSec==null?null:!secBig,r.dSec==null?'non mesurable':secBig?'seconde baisse de '+pc(r.dSec)+' à mi-tour : une étoile compagne passe derrière':r.secSig>3?'légère baisse de '+n1(r.dSec*1e6,0)+' ppm, compatible avec une planète très chaude':'aucune baisse à mi-tour');
+  /* 3. forme du creux */
+  const dts=[];for(let i=1;i<Math.min(t.length,400);i++)dts.push(t[i]-t[i-1]);dts.sort((a,b)=>a-b);const cad=dts[dts.length>>1]||0.0014,sh=vetShape(t,f,r,r.sig||1e-3);let depth=r.depth,vBad=false;
+  if(sh){M.q=+sh.q.toFixed(2);M.vPref=+sh.vPref.toFixed(1);M.T=sh.T;if(sh.depth>0)depth=Math.max(depth,sh.depth);const sampled=sh.T/cad>=8&&r.snr>=12;vBad=sampled&&sh.q<=0.16&&sh.vPref>9;
+    add('forme','Fond du creux plat',!sampled?null:vBad?false:sh.q>=0.3||sh.uPref>4?true:null,!sampled?'creux trop court ou trop faible pour juger sa forme':vBad?'creux en V, sans fond plat : signe de deux étoiles qui se frôlent':'fond plat sur '+n1(sh.q*100,0)+' % de la durée du passage');}
+  else add('forme','Fond du creux plat',null,'forme non mesurable');
+  M.depth=depth;
+  /* 4. taille de l'objet */
+  const rs=lc&&lc.meta?lc.meta.rstar:null,k=Math.sqrt(Math.max(0,depth));let sizeBad=false;
+  if(rs){const rj=k*rs/0.10045;M.rj=+rj.toFixed(2);sizeBad=rj>2.0;add('taille','Taille d\'une planète',!sizeBad,'objet d\'environ '+(rj>=0.3?n1(rj,2)+' fois Jupiter':n1(rj*11.209,1)+' fois la Terre')+(sizeBad?' : trop gros pour une planète (limite : 2 fois Jupiter), c\'est une petite étoile':'')+' (étoile de '+n1(rs,2)+' rayon solaire)');}
+  else{sizeBad=depth>0.04;add('taille','Taille d\'une planète',sizeBad?false:null,sizeBad?'baisse de '+pc(depth)+' : trop profonde pour une planète':'rayon de l\'étoile inconnu : l\'objet cache '+pc(depth)+' du disque');}
+  /* 5. bruit lent de l'étoile */
+  const io=vetInOut(t,f,r);let redBad=false;if(io){const s=io.delta/io.err;M.snrRed=+s.toFixed(1);M.beta=+io.beta.toFixed(2);redBad=s<6;add('lent','Résiste au bruit lent de l\'étoile',!redBad,'netteté de '+n1(s,1)+' une fois comptées les ondulations de l\'étoile (seuil 6)'+(io.beta>1.5?' : elles sont '+n1(io.beta,1)+' fois plus fortes que le bruit fin':''));}
+  else add('lent','Résiste au bruit lent de l\'étoile',null,'non mesurable');
+  /* 6. centre de lumière et 7. fond du ciel, sur tous les passages réunis */
+  let cenBad=false,bkgBad=false;const full=lc&&lc.t&&p.st;
+  if(full&&lc.cx&&lc.cy){const tt=[],xx=[],yy=[];for(let i=0;i<lc.t.length;i++)if(p.st[i]===1&&isFinite(lc.cx[i])&&isFinite(lc.cy[i])){tt.push(lc.t[i]);xx.push(lc.cx[i]);yy.push(lc.cy[i]);}
+    if(tt.length>200){const T=Float64Array.from(tt),dx=vetInOut(T,vetTrend(T,xx,1),r),dy=vetInOut(T,vetTrend(T,yy,1),r);
+      if(dx&&dy){const s=Math.hypot(dx.delta,dy.delta),er=Math.hypot(dx.err,dy.err),off=depth>0?s/depth:0,sg=er>0?s/er:0;M.cenSig=+sg.toFixed(1);M.cenOff=+off.toFixed(2);cenBad=sg>3.5&&off>0.6;
+        add('centre','La baisse vient bien de cette étoile',!cenBad,cenBad?'le centre de lumière se déplace pendant les passages : la baisse vient d\'une source à environ '+n1(off,1)+' pixel ('+n1(off*21,0)+'") de l\'étoile visée':'le centre de lumière ne bouge pas pendant les passages ('+n1(s*1000,2)+' millième de pixel)');}
+      else add('centre','La baisse vient bien de cette étoile',null,'positions inexploitables');}else add('centre','La baisse vient bien de cette étoile',null,'positions inexploitables');}
+  else add('centre','La baisse vient bien de cette étoile',null,'ce fichier ne contient pas la position de la source');
+  if(full&&lc.bkg){const tt=[],bb=[];for(let i=0;i<lc.t.length;i++)if(p.st[i]===1&&isFinite(lc.bkg[i])){tt.push(lc.t[i]);bb.push(lc.bkg[i]);}
+    if(tt.length>200){const T=Float64Array.from(tt),db=vetInOut(T,vetTrend(T,bb,1),r),ms=isFinite(p.medS)&&p.medS>0?p.medS:p.med;
+      if(db&&ms>0){const fr=Math.abs(db.delta)/ms,sg=db.err>0?Math.abs(db.delta)/db.err:0;M.bkgSig=+sg.toFixed(1);M.bkgFr=+(fr/Math.max(1e-9,depth)).toFixed(2);bkgBad=sg>4&&fr>0.5*depth;add('fond','Fond du ciel calme',!bkgBad,bkgBad?'le fond du ciel varie en même temps que les passages : sans doute un effet instrumental':'le fond du ciel reste stable pendant les passages');}
+      else add('fond','Fond du ciel calme',null,'mesures de fond inexploitables');}else add('fond','Fond du ciel calme',null,'mesures de fond inexploitables');}
+  else add('fond','Fond du ciel calme',null,'ce fichier ne contient pas le fond du ciel');
+  const stars=oeBad||secBig||vBad||sizeBad,ailleurs=cenBad,instr=bkgBad||redBad;
+  return{checks:C,m:M,depth:depth,etoiles:stars,ailleurs:ailleurs,douteux:instr,faux:stars||ailleurs||instr,
+    code:stars?'etoiles':ailleurs?'ailleurs':instr?'douteux':'candidat',nOk:C.filter(x=>x.ok===true).length,nBad:C.filter(x=>x.ok===false).length,nNa:C.filter(x=>x.ok==null).length};}
+/* 8. étoiles voisines assez brillantes pour imiter le creux (catalogue TIC, 1 minute d'arc) */
+async function vetNeighbours(lc,depth){const m=lc.meta;if(m.ra==null||m.dec==null||m.tmag==null||typeof mast!=='function')return null;
+  const j=await mast({service:'Mast.Catalogs.Tic.Cone',format:'json',pagesize:200,params:{ra:m.ra,dec:m.dec,radius:63/3600,columns:'ID,Tmag,dstArcSec'}}),rows=(j.data||[]).filter(x=>x.Tmag!=null&&String(x.ID)!==String(m.tic)&&x.dstArcSec>1);
+  const lim=m.tmag-2.5*Math.log10(Math.max(1e-6,2*depth)),cap=rows.filter(x=>x.Tmag<=lim).sort((a,b)=>a.dstArcSec-b.dstArcSec);
+  return{total:rows.length,capable:cap.length,nearest:cap[0]||null,list:cap.slice(0,5)};}
+
+function vetNbUI(lc,V){const set=(k,cls,txt)=>{const li=document.getElementById('vetNb');if(li)li.innerHTML='<span class="k '+cls+'">'+k+'</span><span><b>Étoiles voisines</b> <span class="note">'+txt+'</span></span>';};
+  const cr=lc.meta.crowd,crTxt=cr!=null?' '+nf(cr*100,0)+' % de la lumière mesurée vient de l\'étoile visée.':'';
+  if(lc.simulated||lc.meta.ra==null){set('–','u','non vérifiable sur ce fichier.'+crTxt);return;}
+  vetNeighbours(lc,V.depth).then(nb=>{if(!nb){set('–','u','non vérifiable sur ce fichier.'+crTxt);return;}V.voisines=nb;
+    if(!nb.capable)set('✓','y','aucune voisine assez brillante pour imiter ce creux dans un rayon d\'une minute d\'arc.'+crTxt);
+    else set(V.ailleurs?'✗':'!',V.ailleurs?'n':'w',nb.capable+' voisine'+(nb.capable>1?'s':'')+' assez brillante'+(nb.capable>1?'s':'')+' pour imiter ce creux (la plus proche à '+nf(nb.nearest.dstArcSec,0)+'", TIC '+esc(String(nb.nearest.ID))+'). '+(V.ailleurs?'Le centre de lumière la désigne.':'Le centre de lumière ne bouge pas, donc elles sont peu probables.')+crTxt);
+  }).catch(()=>set('–','u','catalogue injoignable pour le moment.'+crTxt));}
 
 exInit();
 $('btnHome').onclick=goHome;pvBind();$('btnLogo').onclick=goHome;$('qHome').onclick=goHome;
