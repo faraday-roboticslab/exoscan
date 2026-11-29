@@ -402,10 +402,10 @@ html:not([data-level=pro]) #candTable th:nth-child(n+6),html:not([data-level=pro
       <div style="margin:4px 0 8px"><button class="btn small" id="btnCurl">🔌 Tester si curl est bien installé</button></div>
       <div id="curlOut" class="note" style="margin-bottom:8px"></div>
       <div class="note">Un clic télécharge une vraie courbe de lumière TESS depuis l'archive officielle (MAST) et la charge ici. C'est le seul moment où l'outil va sur Internet.</div>
-      <div class="exrow"><div class="seg" id="exSrc" role="group" aria-label="Mission"><button data-src="TESS" class="on" title="2018 à aujourd'hui, presque tout le ciel">🛰 TESS</button><button data-src="Kepler" title="2009 à 2013, plus de 2 600 planètes découvertes">🔭 Kepler</button><button data-src="K2" title="2014 à 2018, le long de l'écliptique">🌀 K2</button></div></div>
+      <div class="exrow"><div class="seg" id="exSrc" role="group" aria-label="Mission"><button data-src="TESS" class="on" title="2018 à aujourd'hui, presque tout le ciel">🛰 TESS</button><button data-src="Kepler" title="2009 à 2013, plus de 2 600 planètes découvertes">🔭 Kepler</button></div></div>
       <div class="exrow"><input id="exQ" list="starNames" placeholder="Numéro TIC ou nom d'étoile (ex. Alpha du Centaure, Pi Mensae, 261136679)" aria-label="Étoile à chercher"><datalist id="starNames"></datalist><button class="btn primary" id="exGo">Chercher</button><button class="btn amber" id="exRnd">🎲 Étoile surprise</button><button class="btn amber" id="exHunt">🔁 Chasse auto : 5 étoiles</button></div>
       <div class="exrow" id="exPicks"><span class="note">Exemples TESS :</span></div>
-      <div class="exrow" id="exPicksK"><span class="note">Exemples Kepler et K2 :</span></div>
+      <div class="exrow" id="exPicksK"><span class="note">Exemples Kepler :</span></div>
       <div id="exFact"></div>
       <div id="exMsg" class="note" style="margin-top:8px"></div>
       <div id="exRes" class="exres"></div>
@@ -486,7 +486,7 @@ html:not([data-level=pro]) #candTable th:nth-child(n+6),html:not([data-level=pro
 
 <section id="tab-archive" class="hidden">
   <h2>Archive NASA</h2>
-  <p class="note">Va chercher de nouvelles courbes de lumière TESS, Kepler et K2 dans l'archive officielle de la NASA (MAST) et charge-les en un clic. Chaque analyse est rangée dans l'Historique.</p>
+  <p class="note">Va chercher de nouvelles courbes de lumière TESS et Kepler dans l'archive officielle de la NASA (MAST) et charge-les en un clic. Chaque analyse est rangée dans l'Historique.</p>
   <div class="card" id="archiveHost"></div>
 </section>
 
@@ -5561,7 +5561,7 @@ async function exHunt(n){if(S.exBusy)return;S.exStop=false;exBusy(true);$('exRes
   const top=items.filter(x=>bestOf(x)&&PRIO[bestOf(x).verdict.code]<=1).length;exMsg('✓ '+items.length+' étoile'+(items.length>1?'s':'')+' analysée'+(items.length>1?'s':'')+' : '+top+' avec un signal net. Les meilleurs sont en haut.');
   renderMulti('Résultats de la chasse automatique',items,null,'hunt');exBusy(false);}
 /* Voyant de connexion */
-async function netPing(){const el=$('netState');if(!NET.desk&&NET.web){el.innerHTML='🟢 <b>Connecté au web</b> : service en ligne, archive NASA (MAST) joignable.';return;}if(!NET.desk){el.innerHTML='⚪ <b>Mode hors ligne</b>'+(window.claude?' : ici, dans Claude, la page n\'a pas le droit d\'aller sur Internet. Pour l\'archive NASA (TESS, Kepler, K2), ouvre <a href="https://exoscan.vercel.app" target="_blank" rel="noopener"><b>exoscan.vercel.app</b></a> en un clic. Ici, tu peux déposer un fichier ou lancer la démo.':' : dépose un fichier. Pour explorer le web en un clic, installe l\'app (bouton de l\'accueil).')+' Fichier de démonstration réel : <a href="'+MASTDL+'mast:TESS/product/tess2019331140908-s0019-0000000298663873-0164-s_lc.fits" target="_blank" rel="noopener">TOI-2180, secteur 19</a>.';return;}
+async function netPing(){const el=$('netState');if(!NET.desk&&NET.web){el.innerHTML='🟢 <b>Connecté au web</b> : service en ligne, archive NASA (MAST) joignable.';return;}if(!NET.desk){el.innerHTML='⚪ <b>Mode hors ligne</b>'+(window.claude?' : ici, dans Claude, la page n\'a pas le droit d\'aller sur Internet. Pour l\'archive NASA (TESS et Kepler), ouvre <a href="https://exoscan.vercel.app" target="_blank" rel="noopener"><b>exoscan.vercel.app</b></a> en un clic. Ici, tu peux déposer un fichier ou lancer la démo.':' : dépose un fichier. Pour explorer le web en un clic, installe l\'app (bouton de l\'accueil).')+' Fichier de démonstration réel : <a href="'+MASTDL+'mast:TESS/product/tess2019331140908-s0019-0000000298663873-0164-s_lc.fits" target="_blank" rel="noopener">TOI-2180, secteur 19</a>.';return;}
   el.textContent='🟡 Test de la connexion à la NASA…';try{await NET.init();await NET.run('https://mast.stsci.edu/robots.txt',NET.tmp+NET.sep+'tth-ping.tmp',null);NET.desk.fs.rm(NET.tmp+NET.sep+'tth-ping.tmp',{force:true}).catch(()=>{});el.innerHTML='🟢 <b>Connecté au web</b> : archive NASA (MAST) joignable.';}catch(err){el.innerHTML='🟠 <b>Pas de réponse de la NASA</b> : '+esc(NET.why(err))+' <button class="btn small" id="btnPing">Réessayer</button>';$('btnPing').onclick=netPing;}}
 /* Version en ligne : les appels passent par de petites fonctions du même site (proxy limité à la NASA) */
 function webReq(url,post){const TAP='https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=json&query=';
@@ -6193,7 +6193,7 @@ const REF=()=>(S.lc&&S.lc.meta.bjdRef)||2457000;
 const toiName=p=>p&&p.label?p.label:'TOI-'+(p?p.toi:'?');
 const starLbl=t=>/^\d+$/.test(String(t))?'TIC '+t:String(t);
 const lcIs=t=>!!S.lc&&(String(S.lc.meta.tic)===String(t)||S.lc.meta.catKey===String(t));
-Object.assign(DISPO,{CONFIRMED:'planète confirmée',CANDIDATE:'candidat Kepler/K2 jamais confirmé','FALSE POSITIVE':'faux positif','NOT DISPOSITIONED':'pas encore classé',REFUTED:'réfuté'});
+Object.assign(DISPO,{CONFIRMED:'planète confirmée',CANDIDATE:'candidat Kepler jamais confirmé','FALSE POSITIVE':'faux positif','NOT DISPOSITIONED':'pas encore classé',REFUTED:'réfuté'});
 const MIS=r=>r&&(r.obs_collection==='Kepler'||r.obs_collection==='K2')?r.obs_collection:'TESS';
 function seqName(r,cap){const m=MIS(r),n=r.sequence_number,w=m==='Kepler'?'trimestre Q'+n:m==='K2'?'campagne C'+n:'secteur '+n;return cap?w[0].toUpperCase()+w.slice(1):w;}
 function seqWord(r,pl){const m=MIS(r);return m==='Kepler'?'trimestre'+(pl?'s':''):m==='K2'?'campagne'+(pl?'s':''):'secteur'+(pl?'s':'');}
@@ -6213,14 +6213,14 @@ const FAMOUS={
  'etoile de barnard':{q:'Barnard\'s star',f:'Une petite étoile rouge à 6 années-lumière, une des plus proches.'},
  '51 pegase':{q:'51 Peg',f:'Autour d\'elle a été découverte en 1995 la première planète autour d\'une étoile semblable au Soleil (prix Nobel 2019).'},
  'osiris':{q:'HD 209458',f:'HD 209458 b, surnommée Osiris : la première planète vue passer devant son étoile, en 1999.'},
- 'trappist-1':{q:'TRAPPIST-1',m:'K2',f:'Une petite étoile à 40 années-lumière entourée de 7 planètes de la taille de la Terre, qui passent toutes devant elle. K2 l\'a observée en 2016.'},
+ 'trappist-1':{q:'TRAPPIST-1',f:'Une petite étoile à 40 années-lumière entourée de 7 planètes de la taille de la Terre, qui passent toutes devant elle. K2 l\'a observée en 2016.'},
  'etoile de tabby':{q:'KIC 8462852',m:'Kepler',f:'L\'étoile « la plus mystérieuse de la galaxie » : des baisses de lumière irrégulières jusqu\'à 22 %, repérées dans les données Kepler par des bénévoles de Planet Hunters.'},
  'kepler-10':{q:'Kepler-10',m:'Kepler',f:'Kepler-10 b : la première planète rocheuse confirmée par Kepler (2011). Elle fait le tour de son étoile en moins d\'une journée.'},
  'kepler-16':{q:'Kepler-16',m:'Kepler',f:'Kepler-16 b tourne autour de deux soleils, comme Tatooine. Deux étoiles qui s\'éclipsent : attends-toi à de très gros creux.'},
  'kepler-22':{q:'Kepler-22',m:'Kepler',f:'Kepler-22 b (2011) : la première planète Kepler confirmée dans la zone habitable de son étoile.'},
  'kepler-186':{q:'Kepler-186',m:'Kepler',f:'Kepler-186 f (2014) : la première planète de la taille de la Terre trouvée dans la zone habitable d\'une étoile.'},
  'kepler-452':{q:'Kepler-452',m:'Kepler',f:'Kepler-452 b (2015), surnommée la « cousine de la Terre » : son année dure 385 jours, autour d\'une étoile proche du Soleil.'},
- 'k2-18':{q:'K2-18',m:'K2',f:'K2-18 b : une planète de la zone habitable dans laquelle de la vapeur d\'eau a été détectée en 2019.'},
+ 'k2-18':{q:'K2-18',f:'K2-18 b : une planète de la zone habitable dans laquelle de la vapeur d\'eau a été détectée en 2019.'},
  'toi-700':{q:'150428135',f:'TOI-700 d (2020) : la première planète de la taille de la Terre dans une zone habitable trouvée par TESS.'},
  'pi mensae':{q:'261136679',f:'Pi Mensae c : la première planète annoncée par TESS (2018).'},
  'wasp-18':{q:'100100827',f:'WASP-18 b : une géante brûlante qui fait le tour de son étoile en 22 heures et demie.'}};
@@ -6230,7 +6230,7 @@ function famous(q){const n=normName(q);const k=FAMOUS[n]?n:ALIAS[n];return k?Obj
 function factCard(fm,name){const b=$('exFact');if(!b)return;if(!fm||!fm.f){b.innerHTML='';return;}b.innerHTML='<div class="disc clair"><b>⭐ '+esc(name)+'</b><div>'+esc(fm.f)+'</div></div>';}
 /* Source de données (TESS, Kepler, K2) */
 S.src='TESS';
-function srcSet(m){S.src=m;document.querySelectorAll('#exSrc button').forEach(b=>b.classList.toggle('on',b.dataset.src===m));const q=$('exQ');if(q)q.placeholder=m==='Kepler'?'Kepler-186, KIC 8462852, étoile de Tabby…':m==='K2'?'K2-18, TRAPPIST-1, EPIC 201367065…':'Numéro TIC ou nom d\'étoile (ex. Alpha du Centaure, Pi Mensae, 261136679)';}
+function srcSet(m){S.src=m;document.querySelectorAll('#exSrc button').forEach(b=>b.classList.toggle('on',b.dataset.src===m));const q=$('exQ');if(q)q.placeholder=m==='Kepler'?'Kepler-186, KIC 8462852, étoile de Tabby…':'Numéro TIC ou nom d\'étoile (ex. Alpha du Centaure, Pi Mensae, 261136679)';}
 /* Recherche Kepler / K2 */
 async function kId(q,m){q=String(q).trim();const num=/(\d{5,})/.exec(q);if(num&&/^(kic|epic|kplr|ktwo)?[\s:#-]*\d{5,}$/i.test(q))return num[1];
   const A=x=>Array.isArray(x)?x:[];
@@ -6251,7 +6251,7 @@ async function kSearch(q,m){if(S.exBusy)return;exBusy(true);$('exRes').innerHTML
     exMsg('Liste des observations '+m+' de '+(m==='Kepler'?'KIC ':'EPIC ')+id+'…');const rows=await kRows(id,m);exBusy(false);exRender((m==='Kepler'?'KIC ':'EPIC ')+id,rows);return;}
   catch(err){exMsg(err instanceof UserError?err.message:NET.why(err),true);}exBusy(false);}
 {const _es=exSearch;exSearch=async function(q){q=String(q||'').trim();if(!q)return _es(q);const fm=famous(q);let m=S.src||'TESS';
-  if(/^(kic|kplr)\b|^kepler[\s-]*\d/i.test(q))m='Kepler';else if(/^(epic|ktwo)\b|^k2[\s-]*\d/i.test(q))m='K2';
+  if(/^(kic|kplr)\b|^kepler[\s-]*\d/i.test(q))m='Kepler';
   if(fm){factCard(fm,q);if(fm.m)m=fm.m;q=fm.q;if(fm.m&&fm.m!==S.src)srcSet(fm.m);}else factCard(null);
   if(/^(KIC|EPIC) \d+$/.test(q)&&S.exTic===q&&S.exRows&&!S.exBusy)return;
   if(m==='TESS'){await _es(q);if(fm&&S.exTic==null&&$('exMsg').className==='warn')exMsg($('exMsg').textContent+' Les étoiles très brillantes comme celle-ci saturent souvent les capteurs de TESS.',true);return;}
@@ -6294,9 +6294,9 @@ function scanSummary(){const lc=S.lc;if(!lc)return{etat:'aucune courbe chargée'
     periode:S.bls?(S.bls.sdeMax>=9&&S.bls.nTr>=2?{jours:+S.bls.P.toFixed(5),passages:S.bls.nTr,baisse_pct:+(S.bls.depth*100).toFixed(3),pairs_impairs_coherents:!(S.bls.oeSig>3),eclipse_secondaire_ppm:S.bls.dSec==null?null:Math.round(S.bls.dSec*1e6)}:'aucune période nette'):'pas encore cherchée'};}
 async function catWait(){const m=S.lc&&S.lc.meta,key=m&&(m.tic||m.catKey);if(!key||!NET.ok())return;if(!S.cat[key])try{S.cat[key]=await catalog(key);}catch(e){}for(let i=0;i<20&&S.cat[key]&&S.cat[key].loading;i++)await sleep(250);}
 const CHAT_TOOLS=[
- {name:'chercher_etoile',description:'Cherche une étoile dans les archives NASA et liste ses pans de données. Accepte un nom courant en français ou en anglais (Alpha du Centaure, étoile de Tabby, Véga…), un nom de planète hôte (Kepler-186, K2-18, TRAPPIST-1, TOI-700), un numéro TIC, KIC ou EPIC.',inputSchema:{type:'object',properties:{nom:{type:'string'},mission:{type:'string',enum:['TESS','Kepler','K2'],description:'Facultatif. TESS par défaut ; Kepler ou K2 pour les anciennes missions.'}},required:['nom']},
+ {name:'chercher_etoile',description:'Cherche une étoile dans les archives NASA et liste ses pans de données. Accepte un nom courant en français ou en anglais (Alpha du Centaure, étoile de Tabby, Véga…), un nom de planète hôte (Kepler-186, TRAPPIST-1, TOI-700), un numéro TIC ou KIC.',inputSchema:{type:'object',properties:{nom:{type:'string'},mission:{type:'string',enum:['TESS','Kepler'],description:'Facultatif. TESS par défaut ; Kepler pour l\'ancienne mission (2009-2013).'}},required:['nom']},
   async execute(i){if(i.mission)srcSet(i.mission);await exSearch(i.nom);const R=S.exRows||[];return{etoile:S.exTic?starLbl(S.exTic):null,source:S.src,message:$('exMsg').textContent,fiche:($('exFact')||{}).textContent||null,pans:R.map(r=>seqName(r)).slice(0,40)};}},
- {name:'charger_et_analyser',description:'Télécharge un pan de données de l\'étoile trouvée (secteur TESS, trimestre Kepler ou campagne K2) puis lance la détection. Sans numéro : le plus récent.',inputSchema:{type:'object',properties:{numero:{type:'number'}}},
+ {name:'charger_et_analyser',description:'Télécharge un pan de données de l\'étoile trouvée (secteur TESS ou trimestre Kepler) puis lance la détection. Sans numéro : le plus récent.',inputSchema:{type:'object',properties:{numero:{type:'number'}}},
   async execute(i){const R=S.exRows||[];if(!R.length)throw new Error('Cherche d\'abord une étoile.');const r=i.numero!=null?R.find(x=>+x.sequence_number===+i.numero):R[R.length-1];if(!r)throw new Error('Numéro introuvable. Disponibles : '+R.map(x=>x.sequence_number).join(', '));await exLoad(r);await waitScan();if(S.scan&&S.scan.events.length)select(S.scan.events[0],true);await catWait();return scanSummary();}},
  {name:'etoile_au_hasard',description:'Tire une étoile au hasard, la télécharge et l\'analyse.',inputSchema:{type:'object',properties:{}},async execute(){showTab('hunt');await newNasa();await waitScan();await catWait();return scanSummary();}},
  {name:'candidat_a_confirmer',description:'Choisit au hasard un candidat planète officiel jamais confirmé (TESS ou Kepler), le télécharge et l\'analyse.',inputSchema:{type:'object',properties:{mission:{type:'string',enum:['TESS','Kepler']}}},async execute(i){if(i.mission==='Kepler')await koiHunt();else{await toiHunt();}await waitScan();await catWait();return Object.assign({indice:$('exMsg').textContent},scanSummary());}},
@@ -6306,7 +6306,7 @@ const CHAT_TOOLS=[
  {name:'observer_depuis',description:'Calcule quand la planète de la courbe chargée sera visible de nuit depuis une ville.',inputSchema:{type:'object',properties:{ville:{type:'string'}}},async execute(i){if(i.ville){const c=CITIES.find(x=>normName(x[0])===normName(i.ville));if(c)LS.set('exo.loc',JSON.stringify({name:c[0],lat:c[1],lon:c[2]}));}let b=$('obsChat');if(!b){b=document.createElement('div');b.id='obsChat';($('detail')||document.body).append(b);}await obsPanel(b);return{resultat:b.innerText.slice(0,1500),villes_connues:CITIES.map(x=>x[0])};}},
  {name:'reglages',description:'Change l\'affichage : thème jour ou nuit, mode simple ou passionné, onglet affiché.',inputSchema:{type:'object',properties:{theme:{type:'string',enum:['jour','nuit']},niveau:{type:'string',enum:['simple','passionne']},onglet:{type:'string',enum:['hunt','space','archive','history','signals','watch','stars','settings','learn']}}},async execute(i){if(i.theme)themeSet(i.theme==='jour'?'light':'dark');if(i.niveau)levelSet(i.niveau==='passionne'?'pro':'simple');if(i.onglet)showTab(i.onglet);return{ok:true};}},
  {name:'demo',description:'Charge la démonstration (données simulées) et l\'analyse.',inputSchema:{type:'object',properties:{}},async execute(){$('btnDemo').click();await sleep(200);await waitScan();if(!S.scan)await scan();return scanSummary();}}];
-const CHAT_SYS=(()=>'Important : '+(NET.ok()?'l\'accès à l\'archive NASA fonctionne.':'dans cette version (artefact Claude), la page n\'a pas accès à Internet : la recherche d\'étoiles et les téléchargements NASA échoueront. Dis-le simplement et propose d\'ouvrir https://exoscan.vercel.app, de déposer un fichier FITS, ou la démo.')+' ')()+'Tu es l\'assistant d\'Exoscan, une application qui cherche des planètes dans les mesures des télescopes spatiaux TESS, Kepler et K2 de la NASA. Tu agis directement dans l\'application avec tes outils, puis tu expliques le résultat. Règles : réponds en français, chaleureux, court, avec quelques emojis ; n\'utilise jamais le tiret cadratin ; ne donne aucune mesure qui ne vient pas d\'un outil ; dis clairement si une planète est déjà connue au catalogue ; explique simplement (comparaisons du quotidien) sauf si on te demande du technique. Si on te demande une étoile, appelle chercher_etoile puis charger_et_analyser. Les noms courants d\'étoiles en français sont acceptés tels quels par les outils. Si une étoile n\'a pas de données, explique pourquoi et propose une alternative.';
+const CHAT_SYS=(()=>'Important : '+(NET.ok()?'l\'accès à l\'archive NASA fonctionne.':'dans cette version (artefact Claude), la page n\'a pas accès à Internet : la recherche d\'étoiles et les téléchargements NASA échoueront. Dis-le simplement et propose d\'ouvrir https://exoscan.vercel.app, de déposer un fichier FITS, ou la démo.')+' ')()+'Tu es l\'assistant d\'Exoscan, une application qui cherche des planètes dans les mesures des télescopes spatiaux TESS et Kepler de la NASA. Tu agis directement dans l\'application avec tes outils, puis tu expliques le résultat. Règles : réponds en français, chaleureux, court, avec quelques emojis ; n\'utilise jamais le tiret cadratin ; ne donne aucune mesure qui ne vient pas d\'un outil ; dis clairement si une planète est déjà connue au catalogue ; explique simplement (comparaisons du quotidien) sauf si on te demande du technique. Si on te demande une étoile, appelle chercher_etoile puis charger_et_analyser. Les noms courants d\'étoiles en français sont acceptés tels quels par les outils. Si une étoile n\'a pas de données, explique pourquoi et propose une alternative.';
 function chatAdd(role,text){const L=$('chatLog'),d=document.createElement('div');d.className='cmsg '+role;d.textContent=text;L.append(d);L.scrollTop=L.scrollHeight;return d;}
 async function chatSend(txt){txt=String(txt||'').trim();if(!txt||CHAT.busy)return;CHAT.busy=true;$('chatIn').value='';chatAdd('user',txt);const out=chatAdd('bot','…');
   CHAT.msgs.push({role:'user',content:(CHAT.msgs.length?'':CHAT_SYS+'\n\nPremière demande : ')+txt});
@@ -6326,7 +6326,7 @@ function busyInit(){const bar=document.createElement('div');bar.id='busyBar';con
   let t0=0;setInterval(()=>{const b=!!(S.exBusy||S.busy||S.blsBusy||(CHAT&&CHAT.busy));document.documentElement.classList.toggle('busy',b);if(!b){t0=0;return;}if(!t0)t0=Date.now();
     const m=S.blsBusy?($('blsTxt')||{}).textContent:S.busy?($('progTxt')||{}).textContent||'Analyse de la courbe…':S.exBusy?($('exMsg')||{}).textContent:'L\'assistant travaille…';p.querySelector('.txt').textContent=(m||'Action en cours…').slice(0,140);p.querySelector('.sec').textContent=Math.round((Date.now()-t0)/1000)+' s';},200);}
 function exo43Bind(){srcSet(S.src);document.querySelectorAll('#exSrc button').forEach(b=>b.onclick=()=>srcSet(b.dataset.src));
-  [['Kepler-10','Kepler'],['Kepler-186','Kepler'],['Kepler-452','Kepler'],['Kepler-16','Kepler'],['Étoile de Tabby','Kepler'],['K2-18','K2'],['TRAPPIST-1','K2']].forEach(p=>{const b=document.createElement('button');b.className='btn small';b.textContent=p[0];b.onclick=()=>{srcSet(p[1]);$('exQ').value=p[0];exSearch(p[0]);};$('exPicksK').append(b);});
+  [['Kepler-10','Kepler'],['Kepler-186','Kepler'],['Kepler-452','Kepler'],['Kepler-16','Kepler'],['Étoile de Tabby','Kepler']].forEach(p=>{const b=document.createElement('button');b.className='btn small';b.textContent=p[0];b.onclick=()=>{srcSet(p[1]);$('exQ').value=p[0];exSearch(p[0]);};$('exPicksK').append(b);});
   const dl=$('starNames');if(dl)dl.innerHTML=Object.keys(FAMOUS).map(k=>'<option value="'+esc(k.replace(/(^|[\s-])\S/g,x=>x.toUpperCase()).replace('Etoile','Étoile').replace('Pegase','Pégase').replace('Vega','Véga').replace('Betelgeuse','Bételgeuse'))+'">').join('');
   {const r=$('exRnd');const old=r.onclick;r.onclick=()=>S.src==='TESS'?old():koiHunt();}chatInit();busyInit();}
 
