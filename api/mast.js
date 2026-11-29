@@ -6,7 +6,7 @@ const SERVICES = new Set(['Mast.Caom.Filtered', 'Mast.Caom.Filtered.Position', '
 const reply = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' },
   });
 
 export default async function handler(req) {
@@ -32,7 +32,7 @@ export default async function handler(req) {
     });
     return new Response(await up.text(), {
       status: up.status,
-      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' },
     });
   } catch {
     return reply({ error: 'archive NASA injoignable' }, 502);

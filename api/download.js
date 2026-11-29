@@ -4,7 +4,7 @@ export const config = { runtime: 'edge' };
 const OK = /^mast:(TESS\/product|HLSP\/tess-spoc|KEPLER\/url\/missions\/kepler\/lightcurves|K2\/url\/missions\/k2\/lightcurves)\/[A-Za-z0-9_\-./]+_(lc|llc)\.fits$/i;
 
 const reply = (obj, status = 200) =>
-  new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });
 
 export default async function handler(req) {
   if (req.method !== 'GET') return reply({ error: 'GET uniquement' }, 405);
@@ -15,7 +15,7 @@ export default async function handler(req) {
     if (!up.ok || !up.body) return reply({ error: 'fichier introuvable (' + up.status + ')' }, up.status === 404 ? 404 : 502);
     return new Response(up.body, {
       status: 200,
-      headers: { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'public, s-maxage=86400, immutable' },
+      headers: { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'public, s-maxage=86400, immutable', 'Access-Control-Allow-Origin': '*' },
     });
   } catch {
     return reply({ error: 'archive NASA injoignable' }, 502);
