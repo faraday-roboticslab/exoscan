@@ -1,10 +1,11 @@
 {
   "name": "exoscan",
-  "version": "4.7.1",
+  "version": "4.8.0",
   "private": true,
   "description": "Exoscan : chasseur de planètes dans les courbes de lumière TESS (NASA)",
   "type": "module",
   "dependencies": {
-    "@vercel/blob": "^2.0.0"
+    "@vercel/blob": "^2.0.0",
+    "@vercel/functions": "^2.0.0"
   }
 }
