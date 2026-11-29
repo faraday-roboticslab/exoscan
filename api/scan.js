@@ -7,7 +7,7 @@ import { parseFits, prepare, blsRun, blsVet } from './_engine.js';
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });
 const MAST = 'https://mast.stsci.edu/api/v0/invoke', DL = 'https://mast.stsci.edu/api/v0.1/Download/file?uri=';
 const TAP = 'https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=json&query=';
-const BUDGET = 42000, MAXGOAL = 300, STALE = 150000;
+const BUDGET = 30000, MAXGOAL = 300, STALE = 90000;
 const okId = s => typeof s === 'string' && /^[a-z0-9]{12,24}$/.test(s);
 
 // Chaque état est un fichier neuf, jamais réécrit : pas de lecture périmée, et deux tranches ne peuvent pas écrire le même numéro.
@@ -46,7 +46,7 @@ async function step(id, seq) {
   return job;
 }
 // lance la tranche suivante sans attendre sa fin : elle vit sa vie dans sa propre exécution
-const kick = (req, id, seq) => { const u = new URL(req.url); return fetch(u.origin + '/api/scan?step=' + id + '&seq=' + seq, { method: 'POST', signal: AbortSignal.timeout(4000) }).catch(() => {}); };
+const kick = (req, id, seq) => { const u = new URL(req.url); return fetch(u.origin + '/api/scan?step=' + id + '&seq=' + seq, { method: 'POST', signal: AbortSignal.timeout(3000) }).catch(() => {}); };
 
 async function handler(req) {
   const u = new URL(req.url);
@@ -59,7 +59,8 @@ async function handler(req) {
     if (req.method === 'GET') { const id = u.searchParams.get('id'); if (!okId(id)) return J({ error: 'identifiant invalide' }, 400); const job = await latest(id); if (!job) return J({ error: 'scan introuvable' }, 404);
       if (job.status === 'run' && Date.now() - (job.updated || 0) > STALE) waitUntil(kick(req, id, job.seq));   // relance si la chaîne s'est interrompue
       return J(job); }
-    if (req.method === 'POST' && u.searchParams.get('step')) { const id = u.searchParams.get('step'), seq = parseInt(u.searchParams.get('seq'), 10); if (!okId(id) || !(seq >= 0 && seq < 2000)) return J({ error: 'identifiant invalide' }, 400); const job = await step(id, seq); if (job && job.status === 'run') waitUntil(kick(req, id, job.seq)); return J({ ok: true, done: job ? job.done : 0 }); }
+    if (req.method === 'POST' && u.searchParams.get('step')) { const id = u.searchParams.get('step'), seq = parseInt(u.searchParams.get('seq'), 10); if (!okId(id) || !(seq >= 0 && seq < 2000)) return J({ error: 'identifiant invalide' }, 400); const job = await step(id, seq); if (job && job.status === 'run') await kick(req, id, job.seq);   // on attend que la relance soit partie avant de rendre la main
+      return J({ ok: true, done: job ? job.done : 0 }); }
     if (req.method === 'POST') {
       const body = await req.json().catch(() => ({})), sector = parseInt(body.sector, 10), goal = Math.min(MAXGOAL, parseInt(body.goal, 10) || 0);
       if (!(sector >= 1 && sector <= 200) || !(goal >= 10)) return J({ error: 'secteur ou nombre d\'étoiles invalide' }, 400);
@@ -67,7 +68,7 @@ async function handler(req) {
       if (act.size >= 3) return J({ error: 'Trois scans tournent déjà sur le serveur. Réessaie dans quelques minutes.' }, 429);
       const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]).join('');
       const job = { id, seq: 0, sector, page: 1 + Math.floor(Math.random() * 40), idx: 0, done: 0, goal, errs: 0, hits: [], rej: {}, status: 'run', msg: null, start: Date.now(), updated: Date.now() };
-      await save(jp(id, 0), job); waitUntil(kick(req, id, 0)); return J({ id });
+      await save(jp(id, 0), job); await kick(req, id, 0); return J({ id });
     }
     return J({ error: 'méthode non prise en charge' }, 405);
   } catch (e) { return J({ error: 'erreur du serveur de scan' }, 500); }
