@@ -16,7 +16,7 @@
   ],
   "functions": {
     "api/scan.js": {
-      "maxDuration": 60
+      "maxDuration": 300
     }
   },
   "crons": [
