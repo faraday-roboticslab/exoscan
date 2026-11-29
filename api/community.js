@@ -2,7 +2,6 @@
 // Stockage : Vercel Blob (un fichier JSON par publication, un par confirmation : pas de conflit d'écriture).
 import { put, list } from '@vercel/blob';
 
-export const config = { runtime: 'edge' };
 
 const reply = (obj, status = 200, cache = 'no-store') =>
   new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': cache } });
@@ -45,7 +44,7 @@ async function feed() {
   return { total: posts.length, posts: items };
 }
 
-export default async function handler(req) {
+async function handler(req) {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return reply({ error: 'stockage communautaire non configuré' }, 503);
   try {
     if (req.method === 'GET') {
@@ -110,3 +109,6 @@ export default async function handler(req) {
     return reply({ error: 'service communautaire indisponible : ' + String((err && err.message) || err).slice(0, 120) }, 502);
   }
 }
+
+export const GET = handler;
+export const POST = handler;
