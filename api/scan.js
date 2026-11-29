@@ -16,10 +16,10 @@ async function read(url) { const x = await fetch(url, { cache: 'no-store' }); re
 async function load(path) { const r = await list({ prefix: path, limit: 1 }); return r.blobs.length ? read(r.blobs[0].url) : null; }
 async function latest(id) { const r = await list({ prefix: 'scan/job-' + id + '/s', limit: 1000 }); if (!r.blobs.length) return null; const b = r.blobs.sort((a, c) => a.pathname < c.pathname ? 1 : -1)[0]; return read(b.url); }
 const save = (path, o, over) => put(path, JSON.stringify(o), { access: 'public', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: !!over });
-async function mast(req) { const r = await fetch(MAST, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'request=' + encodeURIComponent(JSON.stringify(req)) }); if (!r.ok) throw new Error('archive ' + r.status); return r.json(); }
+async function mast(req) { const r = await fetch(MAST, { method: 'POST', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'request=' + encodeURIComponent(JSON.stringify(req)) }); if (!r.ok) throw new Error('archive ' + r.status); return r.json(); }
 async function known() {
   const c = await load('scan/toi.json'); if (c && Date.now() - c.t < 7 * 864e5) return c.m;
-  const m = {}; for (const d of ['PC', 'CP', 'KP', 'FP', 'APC', 'FA']) { try { const L = await (await fetch(TAP + encodeURIComponent("select tid,toi from toi where tfopwg_disp='" + d + "'"))).json(); for (const x of L) if (!m[x.tid]) m[x.tid] = x.toi + '|' + d; } catch { /* une liste manquante n'empêche pas le scan */ } }
+  const m = {}; for (const d of ['PC', 'CP', 'KP', 'FP', 'APC', 'FA']) { try { const L = await (await fetch(TAP + encodeURIComponent("select tid,toi from toi where tfopwg_disp='" + d + "'"), { signal: AbortSignal.timeout(8000) })).json(); for (const x of L) if (!m[x.tid]) m[x.tid] = x.toi + '|' + d; } catch { /* une liste manquante n'empêche pas le scan */ } }
   if (Object.keys(m).length > 500) await save('scan/toi.json', { t: Date.now(), m }, true).catch(() => {}); return m;
 }
 
@@ -33,7 +33,7 @@ async function step(id, seq) {
     for (; job.idx < rows.length && Date.now() - t0 < BUDGET && job.done < job.goal; job.idx++) {
       const row = rows[job.idx], tic = String(row.target_name);
       try {
-        const f = await fetch(DL + encodeURIComponent(row.dataURL)); if (!f.ok) throw new Error('fichier ' + f.status);
+        const f = await fetch(DL + encodeURIComponent(row.dataURL), { signal: AbortSignal.timeout(15000) }); if (!f.ok) throw new Error('fichier ' + f.status);
         const lc = parseFits(await f.arrayBuffer(), String(row.dataURL).split('/').pop()), p = prepare(lc, 'standard'), b = await blsRun(p.tG, p.fG);
         job.done++;
         if (b.ok) { const V = blsVet(b, lc, p); if (V.faux) job.rej[V.code] = (job.rej[V.code] || 0) + 1; else { const k = cat[tic]; job.hits.unshift({ tic, sector: job.sector, type: 'periode', P: +b.P.toFixed(4), depth: V.depth, nTr: b.nTr, snr: +b.snr.toFixed(1), rj: V.m.rj || null, ok: V.nOk, fragile: V.fragile, connu: k ? 'TOI-' + k.split('|')[0] + ' (' + k.split('|')[1] + ')' : null }); } }
@@ -42,7 +42,7 @@ async function step(id, seq) {
     if (job.idx >= rows.length) { job.page++; job.idx = 0; }
   }
   job.updated = Date.now(); job.seq = seq + 1; if (job.done >= job.goal) { job.status = 'done'; job.msg = job.msg || 'Terminé.'; }
-  try { await save(jp(id, seq + 1), job); } catch { return null; }      // une autre tranche a déjà écrit cet état : on s'efface
+  try { await save(jp(id, seq + 1), job); } catch { try { await new Promise(r => setTimeout(r, 800)); await save(jp(id, seq + 1), job); } catch { return null; } }      // une autre tranche a déjà écrit cet état : on s'efface
   return job;
 }
 // lance la tranche suivante sans attendre sa fin : elle vit sa vie dans sa propre exécution
