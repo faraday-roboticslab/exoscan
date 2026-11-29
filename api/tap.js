@@ -1,7 +1,7 @@
 // Relais vers NASA Exoplanet Archive (TAP). Requêtes de lecture simples sur deux tables.
 export const config = { runtime: 'edge' };
 
-const SAFE = /^\s*select\s+[a-z_,\s]+\s+from\s+(toi|pscomppars)\s+where\s+[a-z_]+\s*=\s*('[A-Za-z0-9 ]{1,40}'|[0-9]{1,12})\s*$/i;
+const SAFE = /^\s*select\s+[a-z_,\s]+\s+from\s+(toi|pscomppars|cumulative|k2pandc)\s+where\s+[a-z_]+\s*=\s*('[A-Za-z0-9 .\-]{1,40}'|[0-9]{1,12})\s*$/i;
 
 const reply = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });

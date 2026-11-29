@@ -1,7 +1,7 @@
-// Téléchargement d'une courbe de lumière TESS (fichier _lc.fits) depuis MAST, en flux.
+// Téléchargement d'une courbe de lumière TESS, Kepler ou K2 (fichier FITS) depuis MAST, en flux.
 export const config = { runtime: 'edge' };
 
-const OK = /^mast:(TESS\/product|HLSP\/tess-spoc)\/[A-Za-z0-9_\-./]+_lc\.fits$/;
+const OK = /^mast:(TESS\/product|HLSP\/tess-spoc|KEPLER\/url\/missions\/kepler\/lightcurves|K2\/url\/missions\/k2\/lightcurves)\/[A-Za-z0-9_\-./]+_(lc|llc)\.fits$/i;
 
 const reply = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });

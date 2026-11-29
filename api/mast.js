@@ -1,7 +1,7 @@
-// Relais vers l'API MAST de la NASA. Seuls trois services de lecture sont autorisés.
+// Relais vers l'API MAST de la NASA. Seuls quelques services de lecture sont autorisés.
 export const config = { runtime: 'edge' };
 
-const SERVICES = new Set(['Mast.Caom.Filtered', 'Mast.Name.Lookup', 'Mast.Catalogs.Tic.Cone']);
+const SERVICES = new Set(['Mast.Caom.Filtered', 'Mast.Caom.Filtered.Position', 'Mast.Caom.Products', 'Mast.Name.Lookup', 'Mast.Catalogs.Tic.Cone', 'Mast.Catalogs.Filtered.Tic']);
 
 const reply = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
