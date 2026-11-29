@@ -10,19 +10,22 @@ const TAP = 'https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=json&quer
 const BUDGET = 42000, MAXGOAL = 300, STALE = 150000;
 const okId = s => typeof s === 'string' && /^[a-z0-9]{12,24}$/.test(s);
 
-async function load(path) { const r = await list({ prefix: path, limit: 1 }); if (!r.blobs.length) return null; const x = await fetch(r.blobs[0].url + '?t=' + Date.now(), { cache: 'no-store' }); return x.ok ? x.json() : null; }
-const save = (path, o) => put(path, JSON.stringify(o), { access: 'public', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true });
+// Chaque état est un fichier neuf, jamais réécrit : pas de lecture périmée, et deux tranches ne peuvent pas écrire le même numéro.
+const pad = n => String(n).padStart(5, '0'), jp = (id, seq) => 'scan/job-' + id + '/s' + pad(seq) + '.json';
+async function read(url) { const x = await fetch(url, { cache: 'no-store' }); return x.ok ? x.json() : null; }
+async function load(path) { const r = await list({ prefix: path, limit: 1 }); return r.blobs.length ? read(r.blobs[0].url) : null; }
+async function latest(id) { const r = await list({ prefix: 'scan/job-' + id + '/s', limit: 1000 }); if (!r.blobs.length) return null; const b = r.blobs.sort((a, c) => a.pathname < c.pathname ? 1 : -1)[0]; return read(b.url); }
+const save = (path, o, over) => put(path, JSON.stringify(o), { access: 'public', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: !!over });
 async function mast(req) { const r = await fetch(MAST, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'request=' + encodeURIComponent(JSON.stringify(req)) }); if (!r.ok) throw new Error('archive ' + r.status); return r.json(); }
 async function known() {
   const c = await load('scan/toi.json'); if (c && Date.now() - c.t < 7 * 864e5) return c.m;
   const m = {}; for (const d of ['PC', 'CP', 'KP', 'FP', 'APC', 'FA']) { try { const L = await (await fetch(TAP + encodeURIComponent("select tid,toi from toi where tfopwg_disp='" + d + "'"))).json(); for (const x of L) if (!m[x.tid]) m[x.tid] = x.toi + '|' + d; } catch { /* une liste manquante n'empêche pas le scan */ } }
-  if (Object.keys(m).length > 500) await save('scan/toi.json', { t: Date.now(), m }); return m;
+  if (Object.keys(m).length > 500) await save('scan/toi.json', { t: Date.now(), m }, true).catch(() => {}); return m;
 }
 
-async function step(id) {
-  const path = 'scan/job-' + id + '.json', job = await load(path); if (!job || job.status !== 'run') return job;
-  if (job.lock && Date.now() - job.lock < 55000) return job;           // une autre tranche tourne déjà
-  const t0 = Date.now(); job.lock = t0; await save(path, job); let cat = null; try { cat = await known(); } catch { cat = {}; }
+async function step(id, seq) {
+  const job = await load(jp(id, seq)); if (!job || job.status !== 'run') return job;
+  const t0 = Date.now(); let cat = null; try { cat = await known(); } catch { cat = {}; }
   while (Date.now() - t0 < BUDGET && job.done < job.goal) {
     let rows; try { const r = await mast({ service: 'Mast.Caom.Filtered', format: 'json', pagesize: 100, page: job.page, params: { columns: 'obs_collection,target_name,sequence_number,t_exptime,dataURL', filters: [{ paramName: 'obs_collection', values: ['TESS'] }, { paramName: 'dataproduct_type', values: ['timeseries'] }, { paramName: 'provenance_name', values: ['SPOC'] }, { paramName: 'sequence_number', values: [job.sector] }, { paramName: 't_exptime', values: [{ min: 100, max: 130 }] }] } }); rows = (r.data || []).filter(x => /-s_lc\.fits$/.test(String(x.dataURL || ''))); }
     catch (e) { job.msg = 'Archive NASA injoignable, nouvelle tentative au prochain passage.'; break; }
@@ -38,32 +41,33 @@ async function step(id) {
     }
     if (job.idx >= rows.length) { job.page++; job.idx = 0; }
   }
-  job.lock = 0; job.updated = Date.now(); if (job.done >= job.goal) { job.status = 'done'; job.msg = job.msg || 'Terminé.'; }
-  await save(path, job); return job;
+  job.updated = Date.now(); job.seq = seq + 1; if (job.done >= job.goal) { job.status = 'done'; job.msg = job.msg || 'Terminé.'; }
+  try { await save(jp(id, seq + 1), job); } catch { return null; }      // une autre tranche a déjà écrit cet état : on s'efface
+  return job;
 }
 // lance la tranche suivante sans attendre sa fin : elle vit sa vie dans sa propre exécution
-const kick = (req, id) => { const u = new URL(req.url); return fetch(u.origin + '/api/scan?step=' + id, { method: 'POST', signal: AbortSignal.timeout(4000) }).catch(() => {}); };
+const kick = (req, id, seq) => { const u = new URL(req.url); return fetch(u.origin + '/api/scan?step=' + id + '&seq=' + seq, { method: 'POST', signal: AbortSignal.timeout(4000) }).catch(() => {}); };
 
 async function handler(req) {
   const u = new URL(req.url);
   try {
     if (req.method === 'GET' && u.searchParams.get('cron')) {             // filet de sécurité quotidien : relance les scans arrêtés
-      const r = await list({ prefix: 'scan/job-', limit: 200 }); let n = 0;
-      for (const b of r.blobs) { const j = await (await fetch(b.url + '?t=' + Date.now())).json().catch(() => null); if (j && j.status === 'run' && Date.now() - (j.updated || 0) > STALE) { waitUntil(kick(req, j.id)); n++; } }
+      const r = await list({ prefix: 'scan/job-', limit: 1000 }), ids = [...new Set(r.blobs.filter(b => Date.now() - new Date(b.uploadedAt).getTime() < 3 * 864e5).map(b => b.pathname.split('/')[1].slice(4)))]; let n = 0;
+      for (const id of ids.slice(0, 20)) { const j = await latest(id); if (j && j.status === 'run' && Date.now() - (j.updated || 0) > STALE) { waitUntil(kick(req, id, j.seq)); n++; } }
       return J({ relances: n });
     }
-    if (req.method === 'GET') { const id = u.searchParams.get('id'); if (!okId(id)) return J({ error: 'identifiant invalide' }, 400); const job = await load('scan/job-' + id + '.json'); if (!job) return J({ error: 'scan introuvable' }, 404);
-      if (job.status === 'run' && Date.now() - (job.updated || 0) > STALE && !(job.lock && Date.now() - job.lock < 55000)) waitUntil(kick(req, id));   // relance si la chaîne s'est interrompue
-      delete job.lock; return J(job); }
-    if (req.method === 'POST' && u.searchParams.get('step')) { const id = u.searchParams.get('step'); if (!okId(id)) return J({ error: 'identifiant invalide' }, 400); const job = await step(id); if (job && job.status === 'run') waitUntil(kick(req, id)); return J({ ok: true, done: job ? job.done : 0 }); }
+    if (req.method === 'GET') { const id = u.searchParams.get('id'); if (!okId(id)) return J({ error: 'identifiant invalide' }, 400); const job = await latest(id); if (!job) return J({ error: 'scan introuvable' }, 404);
+      if (job.status === 'run' && Date.now() - (job.updated || 0) > STALE) waitUntil(kick(req, id, job.seq));   // relance si la chaîne s'est interrompue
+      return J(job); }
+    if (req.method === 'POST' && u.searchParams.get('step')) { const id = u.searchParams.get('step'), seq = parseInt(u.searchParams.get('seq'), 10); if (!okId(id) || !(seq >= 0 && seq < 2000)) return J({ error: 'identifiant invalide' }, 400); const job = await step(id, seq); if (job && job.status === 'run') waitUntil(kick(req, id, job.seq)); return J({ ok: true, done: job ? job.done : 0 }); }
     if (req.method === 'POST') {
       const body = await req.json().catch(() => ({})), sector = parseInt(body.sector, 10), goal = Math.min(MAXGOAL, parseInt(body.goal, 10) || 0);
       if (!(sector >= 1 && sector <= 200) || !(goal >= 10)) return J({ error: 'secteur ou nombre d\'étoiles invalide' }, 400);
-      const r = await list({ prefix: 'scan/job-', limit: 200 }); let active = 0; for (const b of r.blobs) if (Date.now() - new Date(b.uploadedAt).getTime() < 120000) active++;
-      if (active >= 3) return J({ error: 'Trois scans tournent déjà sur le serveur. Réessaie dans quelques minutes.' }, 429);
+      const r = await list({ prefix: 'scan/job-', limit: 1000 }), act = new Set(); for (const b of r.blobs) if (Date.now() - new Date(b.uploadedAt).getTime() < 120000) act.add(b.pathname.split('/')[1]);
+      if (act.size >= 3) return J({ error: 'Trois scans tournent déjà sur le serveur. Réessaie dans quelques minutes.' }, 429);
       const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]).join('');
-      const job = { id, sector, page: 1 + Math.floor(Math.random() * 40), idx: 0, done: 0, goal, errs: 0, hits: [], rej: {}, status: 'run', msg: null, start: Date.now(), updated: Date.now(), lock: 0 };
-      await save('scan/job-' + id + '.json', job); waitUntil(kick(req, id)); return J({ id });
+      const job = { id, seq: 0, sector, page: 1 + Math.floor(Math.random() * 40), idx: 0, done: 0, goal, errs: 0, hits: [], rej: {}, status: 'run', msg: null, start: Date.now(), updated: Date.now() };
+      await save(jp(id, 0), job); waitUntil(kick(req, id, 0)); return J({ id });
     }
     return J({ error: 'méthode non prise en charge' }, 405);
   } catch (e) { return J({ error: 'erreur du serveur de scan' }, 500); }
