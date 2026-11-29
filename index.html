@@ -263,6 +263,30 @@ html[data-theme=light] .tbox{background:#fff}
 html[data-theme=light] .chart .tip,html[data-theme=light] #pvWrap{color:#eef1ff}
 html[data-theme=light] table th{color:#3b4566}
 </style>
+<style id="exo42">
+html[data-theme=light] header #btnHome:hover,html[data-theme=light] nav button:hover,html[data-theme=light] .btn:hover{color:var(--txt)}
+html[data-theme=light] .btn.primary:hover,html[data-theme=light] .btn.amber:hover{color:#04101f}
+html[data-theme=light] header #btnHome{color:var(--txt);background:#fff}
+#btnLevel{margin:6px 6px 0;justify-content:center}
+a.btn{color:var(--txt);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+html[data-level=pro] .x-simple{display:none!important}
+html:not([data-level=pro]) .x-pro{display:none!important}
+html:not([data-level=pro]) #candTable th:nth-child(n+6),html:not([data-level=pro]) #candTable td:nth-child(n+6),html:not([data-level=pro]) #advBox,html:not([data-level=pro]) #btnMeas,html:not([data-level=pro]) #meas,html:not([data-level=pro]) #blsPg,html:not([data-level=pro]) #blsPg+.note{display:none!important}
+.gl{border-bottom:1.5px dotted var(--cy);cursor:help;outline:none}
+#glTip{position:fixed;z-index:200;max-width:300px;background:#0b1130f2;color:#eef1ff;border:1px solid rgba(94,231,255,.45);border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.45;box-shadow:0 14px 40px -12px #000;opacity:0;pointer-events:none;transition:opacity .12s}
+#glTip.on{opacity:1}#glTip b{color:#5ee7ff;margin-right:4px}
+.clair{border-left-color:var(--vi)!important}.clair ul{margin:6px 0 0;padding-left:0;list-style:none}.clair li{margin:3px 0}
+.sizes{width:100%;max-width:340px;height:auto;margin-top:6px;color:var(--mut)}
+.act42{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.obst{width:100%;margin-top:8px;border-collapse:collapse;font-size:14px}.obst td,.obst th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
+.steps42{margin:8px 0 8px 18px;padding:0}.steps42 li{margin:3px 0}
+#tab-community .intro{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}@media (max-width:900px){#tab-community .intro{grid-template-columns:1fr}}
+.board{list-style:none;padding:0;margin:0}.board li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.hcard.com.focus{box-shadow:0 0 0 2px var(--cy)}
+#comFilter{display:flex;gap:4px;flex-wrap:wrap}
+#glList dt{font-weight:700;margin-top:8px}#glList dd{margin:2px 0 0 0;color:var(--mut)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:700px){.modes{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <header>
@@ -272,6 +296,7 @@ html[data-theme=light] table th{color:#3b4566}
     <button role="tab" data-tab="hunt" aria-selected="true"><i>🔭</i>Chasse</button>
     <button role="tab" data-tab="space" aria-selected="false"><i>🌌</i>Vue 3D</button>
     <button role="tab" data-tab="archive" aria-selected="false"><i>🛰</i>Archive NASA</button>
+    <button role="tab" data-tab="community" aria-selected="false"><i>🌍</i>Communauté <span id="comCount"></span></button>
     <button role="tab" data-tab="history" aria-selected="false"><i>🕘</i>Historique <span id="histCount"></span></button>
     <button role="tab" data-tab="signals" aria-selected="false"><i>📌</i>Mes signaux <span id="sigCount"></span></button>
     <button role="tab" data-tab="watch" aria-selected="false"><i>👁</i>Étoiles suivies <span id="watchCount"></span></button>
@@ -280,6 +305,7 @@ html[data-theme=light] table th{color:#3b4566}
     <button role="tab" data-tab="learn" aria-selected="false"><i>🎓</i>Apprendre</button>
   </nav>
   <button class="btn small" id="btnTheme" title="Raccourci : T">☀️ Mode jour</button>
+  <button class="btn small" id="btnLevel" title="Explications simples ou valeurs techniques">🎈 Mode Simple</button>
   <div class="sidefoot">Exoscan v<span id="verSide"></span><br>Courbes de lumière TESS, NASA/MAST. Détection locale dans ton navigateur.<br>Raccourcis clavier : touche <b>?</b></div>
 </header>
 <main>
@@ -334,7 +360,7 @@ html[data-theme=light] table th{color:#3b4566}
       <div style="margin:4px 0 8px"><button class="btn small" id="btnCurl">🔌 Tester si curl est bien installé</button></div>
       <div id="curlOut" class="note" style="margin-bottom:8px"></div>
       <div class="note">Un clic télécharge une vraie courbe de lumière TESS depuis l'archive officielle (MAST) et la charge ici. C'est le seul moment où l'outil va sur Internet.</div>
-      <div class="exrow"><input id="exQ" placeholder="Numéro TIC ou nom d'étoile (ex. 261136679, Pi Mensae)" aria-label="Étoile à chercher"><button class="btn primary" id="exGo">Chercher</button><button class="btn amber" id="exRnd">🎲 Étoile surprise</button><button class="btn amber" id="exHunt">🔁 Chasse auto : 5 étoiles</button></div>
+      <div class="exrow"><input id="exQ" placeholder="Numéro TIC ou nom d'étoile (ex. 261136679, Pi Mensae)" aria-label="Étoile à chercher"><button class="btn primary" id="exGo">Chercher</button><button class="btn amber" id="exRnd">🎲 Étoile surprise</button><button class="btn amber" id="exHunt">🔁 Chasse auto : 5 étoiles</button><button class="btn primary" id="exToi" title="Un candidat officiel TESS que personne n'a encore confirmé">🎯 Candidat à confirmer</button></div>
       <div class="exrow" id="exPicks"><span class="note">Exemples réels :</span></div>
       <div id="exMsg" class="note" style="margin-top:8px"></div>
       <div id="exRes" class="exres"></div>
@@ -491,10 +517,25 @@ html[data-theme=light] table th{color:#3b4566}
   <div class="grid2"><div class="card"><h3><span class="tag real">Observations réelles</span></h3><div id="sigReal"></div></div><div class="card"><h3><span class="tag sim">Données simulées</span></h3><div id="sigSim"></div></div></div>
 </section>
 
+<section id="tab-community" class="hidden">
+  <h2>🌍 Communauté des chasseurs de planètes</h2>
+  <div class="intro">
+    <div class="card"><h3>Comment ça marche ?</h3>
+      <ol class="steps42"><li><b>Tu trouves</b> un signal sur une étoile, puis tu cliques sur « 🌍 Partager à la communauté ».</li><li><b>Les autres vérifient</b> : ils ouvrent la même étoile en un clic et disent s'ils voient le même signal.</li><li><b>Tu reçois un certificat</b> daté par le serveur, avec une empreinte numérique : il prouve que tu l'as signalé en premier.</li><li><b>Pour aller plus loin</b> : dépôt officiel sur ExoFOP-TESS (l'auteur d'un candidat retenu est invité à signer la publication) et observations avec ton télescope via Exoplanet Watch (NASA).</li></ol>
+      <div class="note">Seuls ton pseudo, l'étoile, les mesures et ta note sont publiés.</div>
+      <div class="exrow"><div id="comFilter" class="seg"><button class="on" data-f="tous">Tout</button><button data-f="verifier">À vérifier</button><button data-f="inedit">🆕 Inédits</button><button data-f="connu">📚 Planètes retrouvées</button></div><button class="btn small" id="comRefresh">↻ Actualiser</button></div>
+    </div>
+    <div class="card"><h3>🏆 Meilleurs chasseurs</h3><div id="comBoard"><div class="note">Chargement…</div></div><div class="note" style="margin-top:6px">Points : 1 à 5 par partage selon le verdict, +5 si rien n'était au catalogue, +2 par confirmation reçue.</div></div>
+  </div>
+  <div id="comFeed" style="margin-top:14px"></div>
+</section>
 <section id="tab-learn" class="hidden learn">
   <h2>Apprendre</h2>
   <div class="card">
     <button class="btn primary" id="btnTutoLearn">▶ Revoir le didacticiel</button>
+    <h3>Deux façons d'utiliser Exoscan</h3>
+    <div class="modes"><div class="disc"><b>🎈 Mode Simple</b><div>Pour tout le monde. Chaque résultat est traduit en clair (« comme si on éteignait 1 ampoule sur 100 »), la taille de l'objet est comparée à la Terre et à Jupiter, et les mots techniques sont soulignés en pointillé : passe la souris ou touche-les pour une explication.</div></div><div class="disc"><b>🔬 Mode Passionné</b><div>Pour les amateurs avertis. Toutes les valeurs s'affichent : score, nombre de mesures, alertes de qualité, périodogramme, force du pic, époque en BJD, tests pair/impair en sigma, réglages avancés du détecteur.</div></div></div>
+    <h3>Petit dictionnaire</h3><dl id="glList"></dl>
     <h3>L'idée en une phrase</h3>
     <p>On ne voit pas la planète. On mesure la petite ombre qu'elle laisse en passant devant son étoile : la lumière baisse un peu, pendant quelques heures, puis revient.</p>
     <h3>Ce que veulent dire les verdicts</h3>
@@ -4777,7 +4818,7 @@ three/build/three.module.js:
 </script>
 <script>
 'use strict';
-const VERSION='4.1.0';
+const VERSION='4.2.0';
 /* ====================== CŒUR DE CALCUL (partagé avec le Web Worker) ====================== */
 function coreFactory(){
   function median(arr){const a=Float64Array.from(arr).sort();const n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):NaN;}
@@ -4982,7 +5023,7 @@ function parseFits(buf,name){
   if(P.PROCVER)prov+=' · '+P.PROCVER;
   const sys=H.c.TIMESYS||P.TIMESYS,ref=(H.c.BJDREFI||0)+(H.c.BJDREFF||0),tunit=String(col('TIME').unit||'').trim();
   let tr='';if(ref)tr='BJD − '+ref+(ref===2457000?' (BTJD)':'');else tr=tunit||'jours';if(sys)tr+=', échelle '+sys;if(H.c.TIMEREF)tr+=', référence '+String(H.c.TIMEREF).toLowerCase();
-  lc.meta={tic:tic,sector:sector,prov:prov,timeRef:tr,bjdRef:ref||null,object:P.OBJECT||null,camera:P.CAMERA,ccd:P.CCD,exposureD:H.c.EXPOSURE,columns:C.map(x=>x.name),telescope:P.TELESCOP||null,rstar:typeof P.RADIUS==='number'&&P.RADIUS>0?P.RADIUS:null,teff:typeof P.TEFF==='number'?P.TEFF:null,tmag:typeof P.TESSMAG==='number'?P.TESSMAG:null};
+  lc.meta={tic:tic,sector:sector,prov:prov,timeRef:tr,bjdRef:ref||null,object:P.OBJECT||null,camera:P.CAMERA,ccd:P.CCD,exposureD:H.c.EXPOSURE,columns:C.map(x=>x.name),telescope:P.TELESCOP||null,rstar:typeof P.RADIUS==='number'&&P.RADIUS>0?P.RADIUS:null,teff:typeof P.TEFF==='number'?P.TEFF:null,tmag:typeof P.TESSMAG==='number'?P.TESSMAG:null,ra:typeof P.RA_OBJ==='number'?P.RA_OBJ:null,dec:typeof P.DEC_OBJ==='number'?P.DEC_OBJ:null};
   lc.warn=warn;return lc;
 }
 function parseCsv(text,name){
@@ -5183,7 +5224,7 @@ async function loadFile(file){showErr('');try{const lc=await readFile(file);setL
 function setLC(lc){
   let prep;try{prep=prepare(lc,$('pMask').value);}catch(err){showErr(err.message);return false;}
   showErr('');S.lc=lc;S.prep=prep;S.scan=null;S.sel=null;S.star=null;S.sap=false;$('chkSap').checked=false;
-  $('home').classList.add('hidden');$('quickBar').classList.remove('hidden');$('qSector').classList.toggle('hidden',!lc.meta.tic||lc.simulated);$('qShare').classList.toggle('hidden',!lc.meta.tic||lc.simulated);S.bls=null;if($('blsOut'))$('blsOut').innerHTML='';$('dropEmpty').classList.add('hidden');$('dropInfo').classList.remove('hidden');$('work').classList.remove('hidden');
+  $('home').classList.add('hidden');$('quickBar').classList.remove('hidden');$('qSector').classList.toggle('hidden',!lc.meta.tic||lc.simulated);$('qShare').classList.toggle('hidden',!lc.meta.tic||lc.simulated);S.bls=null;if($('blsOut'))$('blsOut').innerHTML='';try{urlSync(lc);}catch(e){}$('dropEmpty').classList.add('hidden');$('dropInfo').classList.remove('hidden');$('work').classList.remove('hidden');
   renderInfo();$('sapWrap').classList.toggle('hidden',!lc.sap);
   $('scanOut').innerHTML='<div class="empty">Lance le scan pour chercher des baisses de lumière isolées.</div>';$('detail').innerHTML='<div class="empty">Après le scan, clique sur un signal pour l\'examiner ici.</div>';
   $('expCsv').classList.add('hidden');$('expJson').classList.add('hidden');$('progTxt').textContent='';
@@ -5362,7 +5403,7 @@ function tutoAnim(){const cv=$('tAnim'),t0=performance.now();
     T.raf=requestAnimationFrame(frame);};T.raf=requestAnimationFrame(frame);}
 
 /* ====================== NAVIGATION ET ÉVÉNEMENTS ====================== */
-const TABS=['hunt','space','archive','history','signals','watch','stars','settings','learn'];
+const TABS=['hunt','space','archive','community','history','signals','watch','stars','settings','learn'];
 function showTab(name){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name?'true':'false'));TABS.forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==name));if(name==='hunt'&&mainChart)mainChart.render();if(name==='stars')renderStarSrc();if(name==='history')renderHist();if(name==='space')pvEnter();if(name==='watch')renderWatch();if(name==='settings')renderSettings();window.scrollTo(0,0);}
 function init(){
   $('ver').textContent=VERSION;$('verSide').textContent=VERSION;mainChart=new Chart($('mainChart'),{});loadSaved();renderSaved();
@@ -5919,10 +5960,176 @@ function exo41Bind(){$('qFind').onclick=findStar;$('qShare').onclick=()=>{const 
   $('btnTheme').onclick=themeToggle;$('btnPng').onclick=savePng;$('btnBls').onclick=blsUI;document.addEventListener('keydown',onKey);
   let th='dark';try{th=localStorage.getItem('exo.theme')||'dark';}catch(e){}themeSet(th);homeStats();}
 
+/* ====================== EXOSCAN 4.2 : communauté, télescope, dépôt, pédagogie ====================== */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+/* ---------- Optimisations réseau : relance automatique + cache local (IndexedDB) ---------- */
+const IDB={p:null,open(){if(this.p)return this.p;this.p=new Promise((res)=>{try{const r=indexedDB.open('exoscan',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);}catch(e){res(null);}});return this.p;},
+  async get(k){const db=await this.open();if(!db)return null;return new Promise(res=>{try{const q=db.transaction('c').objectStore('c').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);}catch(e){res(null);}});},
+  async set(k,v){const db=await this.open();if(!db)return;try{db.transaction('c','readwrite').objectStore('c').put(v,k);}catch(e){}},
+  async del(k){const db=await this.open();if(!db)return;try{db.transaction('c','readwrite').objectStore('c').delete(k);}catch(e){}}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function retry(fn,label){let last;for(let k=0;k<3;k++){try{return await fn();}catch(err){last=err;const m=String(err&&err.message||err);if(!/réponse (5\d\d|429)|Failed to fetch|NetworkError|Load failed|network/i.test(m)||k===2)throw err;if(label)toast(label+' : la NASA tarde, nouvel essai ('+(k+2)+'/3)…');await sleep(1500*(k+1));}}throw last;}
+{const _t=NET.text.bind(NET),_f=NET.file.bind(NET);
+ NET.text=async function(url,post){if(this.desk)return _t(url,post);const tap=url.indexOf('exoplanetarchive')>=0,ttl=(tap?7*24:12)*3600e3,k='t:'+url+'|'+(post||'');
+   const c=await IDB.get(k);if(c&&Date.now()-c.d<ttl&&!/pagesize%22%3A1%2C/.test(post||''))return c.v;const v=await retry(()=>_t(url,post));if(v&&v.length<3e6&&!/pagesize%22%3A1%2C/.test(post||''))IDB.set(k,{d:Date.now(),v:v});return v;};
+ NET.file=async function(url,name){if(this.desk)return _f(url,name);const k='f:'+url,c=await IDB.get(k);if(c&&c.byteLength>20000)return{buf:c.slice(0),saved:null,cache:true};const r=await retry(()=>_f(url,name),'Téléchargement');
+   IDB.set(k,r.buf.slice(0));let L=[];try{L=JSON.parse(LS.get('exo.cachef','[]'));}catch(e){}L=L.filter(x=>x!==k);L.unshift(k);while(L.length>25)IDB.del(L.pop());LS.set('exo.cachef',JSON.stringify(L));return r;};}
+/* Adresse de la page toujours à jour */
+function urlSync(lc){if(!/^https?:/.test(location.protocol)||!window.history||!history.replaceState)return;try{const q=lc&&lc.meta.tic&&!lc.simulated?'?tic='+lc.meta.tic+(lc.meta.sector!=null?'&secteur='+lc.meta.sector:''):'';history.replaceState(null,'',location.pathname+q);}catch(e){}}
+/* Ouvrir une étoile + un secteur et scanner (lien, historique, communauté, candidats) */
+async function openStar(tic,sec,quiet){tic=String(tic).replace(/\D/g,'');if(!NET.ok()){toast('Connexion à la NASA indisponible ici.',true);return false;}
+  if(!quiet)showTab('archive');$('exQ').value=tic;for(let k=0;k<3&&S.exTic!==tic;k++){if(k)await sleep(2500*k);await exSearch(tic);}
+  if(S.exTic!==tic||!S.exRows||!S.exRows.length)return false;const row=sec!=null?S.exRows.find(r=>String(r.sequence_number)===String(sec)):S.exRows[S.exRows.length-1];if(!row){toast('Secteur '+sec+' introuvable pour TIC '+tic+'.',true);return false;}
+  for(let k=0;k<3&&!(S.lc&&String(S.lc.meta.tic)===tic&&String(S.lc.meta.sector)===String(row.sequence_number));k++){if(k)await sleep(2500*k);await exLoad(row);}
+  if(!(S.lc&&String(S.lc.meta.tic)===tic))return false;showTab('hunt');await scan();return true;}
+deepLink=async function(){const q=new URLSearchParams(location.search),post=q.get('post');if(post){showTab('community');comLoad(post);return;}const tic=(q.get('tic')||'').replace(/\D/g,''),sec=q.get('secteur')||q.get('sector');if(!tic)return;await openStar(tic,sec);};
+/* Rouvrir depuis l'historique : fichier en cache, sinon retéléchargement par TIC + secteur */
+{const _ho=histOpen;histOpen=async function(h){if(!h)return;if(S.busy||S.exBusy){toast('Patiente : une analyse est déjà en cours.',true);return;}
+  const near=()=>{if(S.scan&&S.scan.events.length&&h.top){const e=S.scan.events.slice().sort((a,b)=>Math.abs(a.tCenter-h.top.t)-Math.abs(b.tCenter-h.top.t))[0];select(e,true);}};
+  if(!h.simule&&h.url){const c=await IDB.get('f:'+h.url);if(c&&!NET.ok()){try{const lc=parseFits(c.slice(0),h.fichier);lc.sourceUrl=h.url;if(setLC(lc)){showTab('hunt');await scan();near();toast('Rouvert depuis la copie enregistrée ✓');}return;}catch(e){}}}
+  if(!h.simule&&!h.url&&h.tic&&h.secteur!=null&&NET.ok()){toast('Réouverture de TIC '+h.tic+', secteur '+h.secteur+'…');if(await openStar(h.tic,h.secteur,true))near();return;}
+  toast('Réouverture…');return _ho(h);};}
+/* ---------- Candidats officiels à confirmer (TOI « PC ») ---------- */
+async function toiHunt(){if(S.exBusy||S.busy)return;exMsg('Chargement de la liste des candidats TESS non confirmés…');let L;
+  try{L=JSON.parse(await NET.text('https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=json&query='+encodeURIComponent("select toi,tid,pl_orbper,pl_trandep,pl_trandurh,st_tmag from toi where tfopwg_disp='PC'")));}catch(err){exMsg(NET.why(err),true);return;}
+  L=(Array.isArray(L)?L:[]).filter(x=>x.tid&&x.pl_orbper>0&&x.pl_orbper<13&&x.pl_trandep>800);if(!L.length){exMsg('Liste vide pour le moment.',true);return;}
+  const c=L[Math.floor(Math.random()*L.length)];S.toiHint=c;toast('🎯 TOI-'+c.toi+' : candidat non confirmé, période attendue '+nf(c.pl_orbper,2)+' j.');
+  if(await openStar(c.tid,null)){exMsg('🎯 Candidat TOI-'+c.toi+' (TIC '+c.tid+') : la NASA le soupçonne d\'être une planète, sans confirmation. Période attendue '+nf(c.pl_orbper,3)+' j, creux attendu '+nf(c.pl_trandep,0)+' ppm. Lance « Chercher une période » : si tu retrouves ces valeurs, tu apportes une vérification indépendante.');$('perCard').scrollIntoView({behavior:'smooth',block:'start'});}}
+/* ---------- Éphémérides : catalogue si possible (précis), sinon mesure Exoscan ---------- */
+function ephem(){const lc=S.lc;if(!lc||lc.meta.bjdRef!==2457000)return null;const tic=lc.meta.tic,c=tic&&S.cat[tic],b=S.bls&&S.bls.sdeMax>=9&&S.bls.nTr>=2?S.bls:null,A=x=>Array.isArray(x)?x:[];
+  if(c&&!c.loading&&!c.err){const K=A(c.planetes_confirmees).map(p=>({n:p.pl_name,P:+p.pl_orbper,T0:+p.pl_tranmid})).concat(A(c.candidats_tess).map(p=>({n:'TOI-'+p.toi,P:+p.pl_orbper,T0:+p.pl_tranmid,d:+p.pl_trandurh}))).filter(k=>k.P&&k.T0);
+    const ref=b?b.tc+2457000:S.sel&&S.sel.e?S.sel.e.tCenter+2457000:null;const k=K.find(k=>{if(b&&Math.abs(b.P/k.P-1)>0.01)return false;if(ref==null)return true;const n=Math.round((ref-k.T0)/k.P);return Math.abs(ref-(k.T0+n*k.P))<0.15;});
+    if(k)return{P:k.P,T0:k.T0,durH:k.d||(b?b.dur*24:(S.sel?S.sel.e.durationH:2)),src:'catalogue NASA ('+k.n+')',errH:0.25};}
+  if(b){const yrs=(Date.now()/864e5+2440587.5-(b.tc+2457000))/365.25,nE=yrs*365.25/b.P,sP=(b.dur/Math.max(2,b.snr/3))/Math.max(1,b.nTr);return{P:b.P,T0:b.tc+2457000,durH:b.dur*24,src:'mesure Exoscan (un seul secteur)',errH:Math.min(999,nE*sP*24)};}
+  return null;}
+/* ---------- Observer avec son télescope ---------- */
+const CITIES=[['Paris',48.857,2.352],['Bruxelles',50.85,4.35],['Lyon',45.76,4.84],['Marseille',43.30,5.37],['Genève',46.20,6.14],['Montréal',45.50,-73.57],['Douala',4.05,9.70],['Yaoundé',3.87,11.52],['Dakar',14.72,-17.47],['Abidjan',5.36,-4.01],['Casablanca',33.57,-7.59],['Tunis',36.81,10.18]];
+const D2R=Math.PI/180;
+function sunRaDec(jd){const n=jd-2451545,L=(280.46+0.9856474*n)%360,g=(357.528+0.9856003*n)*D2R,lam=(L+1.915*Math.sin(g)+0.02*Math.sin(2*g))*D2R,eps=(23.439-4e-7*n)*D2R;return{ra:Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam))/D2R,dec:Math.asin(Math.sin(eps)*Math.sin(lam))/D2R};}
+function altAt(jd,ra,dec,lat,lon){const gmst=(280.46061837+360.98564736629*(jd-2451545))%360,H=(gmst+lon-ra)*D2R;return Math.asin(Math.sin(lat*D2R)*Math.sin(dec*D2R)+Math.cos(lat*D2R)*Math.cos(dec*D2R)*Math.cos(H))/D2R;}
+async function starCoords(){const m=S.lc.meta;if(m.ra!=null&&m.dec!=null)return{ra:m.ra,dec:m.dec,mag:m.tmag};if(!m.tic||!NET.ok())return null;
+  try{const r=await mast({service:'Mast.Catalogs.Filtered.Tic',format:'json',params:{columns:'ID,ra,dec,Tmag',filters:[{paramName:'ID',values:[String(m.tic)]}]}}),x=(r.data||[])[0];if(x){m.ra=x.ra;m.dec=x.dec;m.tmag=m.tmag||x.Tmag;return{ra:x.ra,dec:x.dec,mag:m.tmag};}}catch(e){}return null;}
+function obsLoc(){try{return JSON.parse(LS.get('exo.loc','null'))||{name:'Paris',lat:48.857,lon:2.352};}catch(e){return{name:'Paris',lat:48.857,lon:2.352};}}
+async function obsPanel(box){box=box||$('obsBox');if(!box||!S.lc)return;const E=ephem();
+  if(!E){box.innerHTML='<div class="disc"><b>🔭 Observer depuis chez toi</b><div>Il faut d\'abord connaître la période : lance « 〰 Chercher une période », ou laisse Exoscan vérifier le catalogue NASA.</div></div>';return;}
+  box.innerHTML='<div class="disc">Calcul de la position de l\'étoile…</div>';const C=await starCoords();if(!C){box.innerHTML='<div class="disc">Position de l\'étoile inconnue : impossible de calculer quand elle est visible.</div>';return;}
+  const L=obsLoc(),dep=S.bls&&S.bls.depth||(S.sel&&S.sel.e.depth)||0,mag=C.mag,now=Date.now()/864e5+2440587.5,durD=E.durH/24,out=[];let n=Math.ceil((now-E.T0)/E.P);
+  for(;out.length<400;n++){const mid=E.T0+n*E.P;if(mid>now+90)break;const ing=mid-durD/2-1/48,egr=mid+durD/2+1/48,pts=[ing,mid,egr];
+    const sa=pts.map(j=>altAt(j,C.ra,C.dec,L.lat,L.lon)),su=pts.map(j=>{const s=sunRaDec(j);return altAt(j,s.ra,s.dec,L.lat,L.lon);});
+    const full=sa.every(a=>a>25)&&su.every(a=>a<-12),part=sa[1]>25&&su[1]<-12;out.push({mid:mid,ing:ing,egr:egr,alt:sa[1],q:full?2:part?1:0});}
+  const ok=out.filter(o=>o.q>0),fmt=j=>new Date((j-2440587.5)*864e5).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),
+    feas=!mag?'Éclat de l\'étoile inconnu.':dep>=0.003&&mag<=12.5?'🟢 <b>Faisable avec un télescope amateur</b> (15 à 20 cm et une caméra) : creux de '+pct(dep)+', étoile de magnitude '+nf(mag,1)+'.':dep>=0.001&&mag<=11.5?'🟠 <b>Difficile mais possible</b> avec un bon matériel et un ciel stable : creux de '+pct(dep)+', magnitude '+nf(mag,1)+'.':'🔴 <b>Hors de portée d\'un télescope amateur</b> : creux de '+pct(dep)+', magnitude '+nf(mag,1)+'.';
+  box.innerHTML='<div class="disc obs"><b>🔭 Observer ce passage depuis chez toi</b>'
+    +'<div class="exrow"><select id="obsCity">'+CITIES.map(c=>'<option'+(c[0]===L.name?' selected':'')+'>'+c[0]+'</option>').join('')+(CITIES.some(c=>c[0]===L.name)?'':'<option selected>'+esc(L.name)+'</option>')+'</select><button class="btn small" id="obsGeo">📍 Me localiser</button><span class="note">Lat. '+nf(L.lat,2)+'°, long. '+nf(L.lon,2)+'°</span></div>'
+    +'<div style="margin-top:8px">'+feas+'</div>'
+    +'<div class="note">Prévisions tirées de la '+esc(E.src)+(E.errH>0.5?', marge d\'environ '+(E.errH>48?'plusieurs jours : refais une mesure récente':nf(E.errH,0)+' h'):', marge de quelques minutes')+'. Une nuit compte si l\'étoile est à plus de 25° au-dessus de l\'horizon et le Soleil à plus de 12° sous l\'horizon.</div>'
+    +(ok.length?'<table class="obst"><thead><tr><th>Passage (heure locale)</th><th>Hauteur de l\'étoile</th><th>Qualité</th></tr></thead><tbody>'+ok.slice(0,8).map(o=>'<tr><td>'+fmt(o.mid)+'</td><td>'+nf(o.alt,0)+'°</td><td>'+(o.q===2?'🟢 passage complet de nuit':'🟠 milieu visible seulement')+'</td></tr>').join('')+'</tbody></table>':'<div class="warn" style="margin-top:8px">'+(90-Math.abs(L.lat-C.dec)<25?'Depuis '+esc(L.name)+', cette étoile ne monte jamais à plus de '+nf(Math.max(0,90-Math.abs(L.lat-C.dec)),0)+'° au-dessus de l\'horizon'+(C.dec<0?' : elle appartient au ciel de l\'hémisphère Sud. Choisis une ville plus au sud (Dakar, Abidjan, Douala…) pour voir ce que ça donne.':'.'):'Aucun passage observable de nuit depuis '+esc(L.name)+' dans les 90 prochains jours.')+'</div>')
+    +'<div class="exrow">'+(ok.length?'<button class="btn small primary" id="obsIcs">📅 Ajouter à mon agenda</button>':'')+'<a class="btn small" target="_blank" rel="noopener" href="https://exoplanets.nasa.gov/exoplanet-watch/how-to-contribute/checklist/">🌍 Partager mes mesures avec Exoplanet Watch (NASA)</a></div>'
+    +'<div class="note">Exoplanet Watch (NASA) récupère les observations d\'amateurs : tes mesures servent à préciser l\'heure des passages et ton nom peut figurer dans les publications.</div></div>';
+  $('obsCity').onchange=()=>{const c=CITIES.find(x=>x[0]===$('obsCity').value);if(c){LS.set('exo.loc',JSON.stringify({name:c[0],lat:c[1],lon:c[2]}));obsPanel(box);}};
+  $('obsGeo').onclick=()=>{if(!navigator.geolocation){toast('Localisation indisponible.',true);return;}navigator.geolocation.getCurrentPosition(p=>{LS.set('exo.loc',JSON.stringify({name:'Ma position',lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)}));obsPanel(box);},()=>toast('Localisation refusée : choisis une ville.',true),{timeout:10000});};
+  const ics=$('obsIcs');if(ics)ics.onclick=()=>{const f=j=>new Date((j-2440587.5)*864e5).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),tic=S.lc.meta.tic;
+    const ev=ok.slice(0,8).map((o,i)=>['BEGIN:VEVENT','UID:exoscan-'+tic+'-'+Math.round(o.mid*1e4)+'@exoscan.vercel.app','DTSTAMP:'+f(now),'DTSTART:'+f(o.ing),'DTEND:'+f(o.egr),'SUMMARY:Passage de planète TIC '+tic+(o.q===2?'':' (partiel)'),'DESCRIPTION:Prévu par Exoscan ('+E.src+'). Hauteur au milieu '+Math.round(o.alt)+' degrés depuis '+L.name+'.','END:VEVENT'].join('\r\n'));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Faraday Lab//Exoscan//FR\r\n'+ev.join('\r\n')+'\r\nEND:VCALENDAR\r\n'],{type:'text/calendar'}));a.download='exoscan-TIC'+tic+'-passages.ics';document.body.append(a);a.click();a.remove();toast('Agenda téléchargé ✓');};}
+/* ---------- Dépôt officiel ExoFOP-TESS (CTOI) ---------- */
+const CTOI_COLS='target|flag|disp|discovery|candname|period|period_unc|epoch|epoch_unc|depth|depth_unc|duration|duration_unc|inc|inc_unc|imp|imp_unc|r_planet|r_planet_err|ar_star|ar_star_err|radius|radius_unc|mass|mass_unc|temp|temp_unc|insol|insol_unc|dens|dens_unc|sma|sma_unc|ecc|ecc_unc|arg_peri|arg_peri_err|time_peri|time_peri_unc|vsa|vsa_unc|tag|group|prop_period|paper|notes'.split('|');
+function ctoiFile(e){const m=S.lc.meta,b=S.bls&&S.bls.sdeMax>=9&&S.bls.nTr>=2?S.bls:null,d=new Date(),ymd=d.toISOString().slice(0,10).replace(/-/g,''),ps=(LS.get('exo.pseudo','')||'exoscan').replace(/[^A-Za-z0-9]/g,'').slice(0,20)||'exoscan';
+  const snr=b?b.snr:e.score,T0=(b?b.tc:e.tCenter)+2457000,dur=b?b.dur*24:e.durationH,dep=(b?b.depth:e.depth)*1e6,eT0=Math.max(0.0005,dur/24/(2*Math.max(3,snr))),eP=b?eT0*Math.SQRT2/Math.max(1,b.span/b.P):'';
+  const v={target:'TIC'+m.tic+'.01',flag:'newctoi',disp:'PC',candname:'Exoscan',period:b?b.P.toFixed(6):'',period_unc:b?eP.toFixed(6):'',epoch:T0.toFixed(5),epoch_unc:eT0.toFixed(5),depth:Math.round(dep),depth_unc:Math.round(dep/Math.max(3,snr)),duration:dur.toFixed(3),duration_unc:(dur/Math.max(3,snr)).toFixed(3),radius:e.radiusEarth?e.radiusEarth.toFixed(2):'',tag:ymd+'_'+ps+'_exoscan',
+    notes:'Found with Exoscan '+VERSION+' (exoscan.vercel.app) in TESS SPOC sector '+(m.sector==null?'?':m.sector)+(b?', BLS period over '+b.nTr+' transits, odd/even '+(b.oeSig!=null&&b.oeSig>3?'INCONSISTENT':'consistent')+', secondary '+(b.dSec!=null?Math.round(b.dSec*1e6)+' ppm':'n/a'):', single transit')+'. Exoscan verdict: '+e.verdict.code+'.'};
+  return{name:'params_planet_'+ymd+'_001.txt',text:CTOI_COLS.join('|')+'\n'+CTOI_COLS.map(k=>v[k]==null?'':String(v[k]).replace(/\|/g,'/')).join('|')+'\n',v:v};}
+function ctoiPanel(e,box){const f=ctoiFile(e),full=!!f.v.period;
+  box.innerHTML='<div class="disc"><b>📤 Dépôt officiel sur ExoFOP-TESS (candidat communautaire, CTOI)</b>'
+    +'<div>Exoscan prépare le <b>fichier officiel</b> au format demandé par ExoFOP (colonnes séparées par « | »). '+(full?'✅ Les 4 valeurs exigées (période, instant, profondeur, durée) sont remplies.':'⚠ Il manque la <b>période</b>, exigée pour qu\'un candidat TESS soit étudié : lance d\'abord « 〰 Chercher une période ».')+'</div>'
+    +'<ol class="steps42"><li>Crée ton compte ExoFOP (gratuit), puis demande le droit de déposer des candidats.</li><li>Télécharge le fichier ci-dessous et l\'image de la courbe repliée.</li><li>Sur ExoFOP, « Bulk Parameter Upload » : choisis le fichier et clique d\'abord sur <b>Verify</b> pour le tester.</li><li>Ajoute l\'image sur la fiche de l\'étoile avec la même étiquette (<code>'+esc(f.v.tag)+'</code>).</li><li>L\'équipe TESS examine ton candidat. S\'il devient un TOI, les règles TESS prévoient d\'inviter son auteur à signer la publication.</li></ol>'
+    +'<div class="exrow"><button class="btn small primary" id="ctoiDl">⬇ Fichier ExoFOP (.txt)</button>'+(S.bls?'<button class="btn small" id="ctoiPng">📷 Image de la courbe repliée</button>':'')+'<a class="btn small" target="_blank" rel="noopener" href="https://exofop.ipac.caltech.edu/account.php">1. Créer mon compte</a><a class="btn small" target="_blank" rel="noopener" href="https://exofop.ipac.caltech.edu/tess/pub_candidate_upload_request.php">2. Demander l\'accès</a><a class="btn small" target="_blank" rel="noopener" href="https://exofop.ipac.caltech.edu/tess/add_new.php?param=bulkparams">3. Déposer</a></div>'
+    +'<details style="margin-top:6px"><summary>Voir le contenu du fichier</summary><pre style="white-space:pre-wrap;word-break:break-all">'+esc(f.text)+'</pre></details>'
+    +'<div class="note">Avant de déposer : vérifie que l\'étoile n\'a pas déjà ce candidat (encadré catalogue) et regarde les autres secteurs. Un dépôt engage ton nom auprès des astronomes.</div></div>';
+  $('ctoiDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([f.text],{type:'text/plain'}));a.download=f.name;document.body.append(a);a.click();a.remove();toast('Fichier ExoFOP téléchargé ✓');};
+  const pg=$('ctoiPng');if(pg)pg.onclick=()=>{const cv=document.querySelector('#blsFold canvas');if(!cv){toast('Lance d\'abord la recherche de période.',true);return;}const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='TIC'+S.lc.meta.tic+'_'+f.v.tag+'_courbe-repliee.png';document.body.append(a);a.click();a.remove();};}
+/* ---------- Communauté ---------- */
+const COM={posts:[],total:0,filter:'tous',voted:new Set(JSON.parse(LS.get('exo.voted','[]')))};
+async function comApi(o){const r=await fetch('/api/community',o?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}:{cache:'no-store'});const j=await r.json().catch(()=>({error:'réponse illisible'}));if(!r.ok||j.error)throw new Error(j.error||('réponse '+r.status));return j;}
+const comOnline=()=>/^https?:/.test(location.protocol)&&NET.web;
+async function comLoad(focus){const box=$('comFeed');if(!box)return;if(!comOnline()){box.innerHTML='<div class="disc">🌍 La communauté vit sur <a href="https://exoscan.vercel.app" target="_blank" rel="noopener">exoscan.vercel.app</a>. Ouvre la version en ligne pour voir et partager les découvertes.</div>';return;}
+  box.innerHTML='<div class="empty">Chargement des découvertes de la communauté…</div>';try{const j=await comApi();COM.posts=j.posts||[];COM.total=j.total||0;}catch(err){box.innerHTML='<div class="warn">'+esc(err.message)+'</div>';return;}
+  const cc=$('comCount');if(cc)cc.textContent=COM.total||'';comRender(focus);}
+function comScore(p){return(p.verdict==='planete'?5:p.verdict==='transit'?3:1)+(p.catalogue==='rien'&&(p.verdict==='planete'||p.verdict==='transit')?5:0)+2*(p.confirmations?p.confirmations.oui:0);}
+function comRender(focus){const box=$('comFeed'),f=COM.filter,L=COM.posts.filter(p=>f==='tous'||(f==='inedit'&&p.catalogue==='rien')||(f==='verifier'&&(p.confirmations.oui+p.confirmations.non)<2)||(f==='connu'&&p.catalogue==='connu'));
+  const by={};COM.posts.forEach(p=>{const k=p.pseudo.toLowerCase(),b=by[k]=by[k]||{n:p.pseudo,pub:0,ok:0,pts:0};b.pub++;b.ok+=p.confirmations.oui;b.pts+=comScore(p);});
+  const top=Object.values(by).sort((a,b)=>b.pts-a.pts).slice(0,8);$('comBoard').innerHTML=top.length?'<ol class="board">'+top.map((b,i)=>'<li><span>'+(['🥇','🥈','🥉'][i]||'⭐')+' <b>'+esc(b.n)+'</b></span><span class="note">'+b.pub+' partage'+(b.pub>1?'s':'')+' · '+b.ok+' confirmation'+(b.ok>1?'s':'')+' reçue'+(b.ok>1?'s':'')+'</span><b>'+b.pts+' pts</b></li>').join('')+'</ol>':'<div class="note">Personne encore : sois le premier ou la première 🚀</div>';
+  if(!L.length){box.innerHTML='<div class="empty">Aucune publication dans ce filtre pour l\'instant. Analyse une étoile, puis clique sur « 🌍 Partager à la communauté ».</div>';return;}
+  box.innerHTML=L.map(p=>{const c=p.confirmations,v=VERD[p.verdict]?p.verdict:'baisse';return '<div class="hcard com'+(p.id===focus?' focus':'')+'" id="com-'+p.id+'"><div class="hrow">'+badge(v)+'<b>TIC '+esc(p.tic)+'</b><span>secteur '+esc(p.secteur==null?'?':p.secteur)+'</span>'
+    +(p.catalogue==='rien'?'<span class="chip" style="border-color:var(--ok)">🆕 rien au catalogue</span>':p.catalogue==='connu'?'<span class="chip">📚 '+esc((p.catalogue_noms||[]).slice(0,2).join(', ')||'déjà connu')+'</span>':'')+'<span style="flex:1"></span><span class="note">par <b>'+esc(p.pseudo)+'</b>, '+esc(dFR(p.date))+'</span></div>'
+    +'<div class="hfacts">'+(p.profondeur!=null?'<span>Baisse <b>'+pct(p.profondeur)+'</b></span>':'')+(p.duree_h!=null?'<span>Durée <b>'+durTxt(p.duree_h)+'</b></span>':'')+(p.periode_j?'<span>Période <b>'+nf(p.periode_j,3)+' j</b></span>':'')+(p.rayon_jup?'<span>Taille <b>'+nf(p.rayon_jup,2)+' × Jupiter</b></span>':'')+(p.t_btjd!=null?'<span class="x-pro">BTJD <b>'+nf(p.t_btjd,3)+'</b></span>':'')+'</div>'
+    +(p.note?'<div style="margin-top:6px">💬 '+esc(p.note)+'</div>':'')
+    +'<div class="acts"><button class="btn small primary" data-c="open" data-id="'+p.id+'">🔭 Ouvrir et vérifier</button>'+(COM.voted.has(p.id)?'<span class="note">✓ Tu as donné ton avis</span>':'<button class="btn small" data-c="oui" data-id="'+p.id+'">✅ Je vois le même signal</button><button class="btn small" data-c="non" data-id="'+p.id+'">❌ Je ne le retrouve pas</button>')+'<span class="chip">✅ '+c.oui+' · ❌ '+c.non+'</span><span style="flex:1"></span><button class="btn small" data-c="cert" data-id="'+p.id+'">🏅 Certificat</button><button class="btn small" data-c="link" data-id="'+p.id+'">🔗</button></div></div>';}).join('');
+  box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>comAct(b.dataset.c,COM.posts.find(p=>p.id===b.dataset.id),b));
+  if(focus){const el=$('com-'+focus);if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),200);}glossify(box);}
+async function comAct(a,p,el){if(!p)return;
+  if(a==='open'){if(await openStar(p.tic,p.secteur)&&S.scan&&p.t_btjd!=null){const e=S.scan.events.slice().sort((x,y)=>Math.abs(x.tCenter-p.t_btjd)-Math.abs(y.tCenter-p.t_btjd))[0];if(e){select(e,false);toast('Compare avec ce qu\'a vu '+p.pseudo+', puis reviens donner ton avis dans « Communauté ».');}}}
+  else if(a==='oui'||a==='non'){const ps=LS.get('exo.pseudo','');el.disabled=true;try{await comApi({action:'confirm',id:p.id,vote:a,pseudo:ps});COM.voted.add(p.id);LS.set('exo.voted',JSON.stringify([...COM.voted]));p.confirmations[a]++;toast(a==='oui'?'Merci ! Ta confirmation est enregistrée ✅':'Merci, ton avis est enregistré.');comRender();}catch(err){el.disabled=false;toast(err.message,true);}}
+  else if(a==='cert')certificate(p);
+  else if(a==='link')copyTxt(location.origin+location.pathname+'?post='+p.id,'Lien de la publication copié ✓');}
+function certificate(p){const html='<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Certificat Exoscan '+p.id+'</title><style>body{font:16px/1.5 system-ui,sans-serif;background:#f4f1ea;color:#14182c;display:grid;place-items:center;min-height:100vh;margin:0}.c{background:#fff;max-width:720px;margin:30px;padding:46px 54px;border:2px solid #14182c;outline:8px double #c9a24a;outline-offset:6px}h1{font-size:30px;margin:0 0 4px;letter-spacing:.02em}.s{color:#6b6255;text-transform:uppercase;letter-spacing:.18em;font-size:12px}table{width:100%;border-collapse:collapse;margin:18px 0}td{padding:6px 0;border-bottom:1px solid #e6e0d4}td:first-child{color:#6b6255;width:42%}.h{font:12px ui-monospace,monospace;word-break:break-all;background:#f7f4ee;padding:8px}.f{font-size:12px;color:#6b6255;margin-top:16px}@media print{body{background:#fff}}</style></head><body><div class="c"><div class="s">Exoscan · Faraday Lab</div><h1>Certificat de signalement</h1><p>Ce document atteste que <b>'+esc(p.pseudo)+'</b> a publié le signal ci-dessous sur la plateforme communautaire Exoscan, à la date enregistrée par le serveur.</p><table>'
+  +[['Étoile','TIC '+p.tic],['Secteur TESS',p.secteur],['Verdict Exoscan',p.verdict_label||p.verdict],['Milieu du passage','BTJD '+(p.t_btjd==null?'?':nf(p.t_btjd,4))],['Baisse de lumière',p.profondeur==null?'?':pct(p.profondeur)],['Durée',p.duree_h==null?'?':durTxt(p.duree_h)],['Période',p.periode_j?nf(p.periode_j,4)+' jours':'transit unique'],['Statut au catalogue NASA',p.catalogue==='rien'?'rien de répertorié lors du partage':p.catalogue==='connu'?'déjà répertorié':'non vérifié'],['Date du serveur (UTC)',p.date],['Identifiant',p.id]].map(r=>'<tr><td>'+r[0]+'</td><td><b>'+esc(String(r[1]))+'</b></td></tr>').join('')
+  +'</table><div>Empreinte numérique (SHA-256) :</div><div class="h">'+esc(p.empreinte||'')+'</div><p class="f">Vérification : https://exoscan.vercel.app/?post='+p.id+'. Ce certificat date une antériorité au sein de la communauté Exoscan ; il ne remplace ni une confirmation scientifique ni un dépôt officiel sur ExoFOP-TESS.</p></div><script>setTimeout(()=>print(),400)<\/script></body></html>';
+  const u=URL.createObjectURL(new Blob([html],{type:'text/html'})),w=window.open(u,'_blank');if(!w){const a=document.createElement('a');a.href=u;a.download='certificat-exoscan-'+p.id+'.html';document.body.append(a);a.click();a.remove();}}
+function sharePanel(e,box){if(!comOnline()){box.innerHTML='<div class="disc">🌍 Le partage se fait depuis <a href="https://exoscan.vercel.app" target="_blank" rel="noopener">exoscan.vercel.app</a>.</div>';return;}
+  const tic=S.lc.meta.tic,c=S.cat[tic],A=x=>Array.isArray(x)?x:[],noms=c&&!c.loading&&!c.err?A(c.planetes_confirmees).map(p=>p.pl_name).concat(A(c.candidats_tess).map(p=>'TOI-'+p.toi)):null;
+  box.innerHTML='<div class="disc"><b>🌍 Partager ce signal avec la communauté</b><div class="note">Ce qui est publié : ton pseudo, l\'étoile, les mesures du signal et ta note. Rien d\'autre (ni nom, ni adresse, ni e-mail).</div>'
+    +'<div class="exrow"><input id="shPseudo" maxlength="30" placeholder="Ton pseudo de chasseur" value="'+esc(LS.get('exo.pseudo',''))+'"><input id="shWeb" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"></div>'
+    +'<textarea id="shNote" maxlength="600" placeholder="Ta note : ce que tu as remarqué, ce qu\'il faudrait vérifier…" style="width:100%;min-height:60px;margin-top:6px"></textarea>'
+    +'<label class="note" style="display:block;margin-top:6px"><input type="checkbox" id="shOk"> J\'accepte que ce signal et mon pseudo soient visibles publiquement.</label>'
+    +'<div class="exrow"><button class="btn small primary" id="shGo">🚀 Publier</button><span id="shMsg" class="note"></span></div></div>';
+  $('shGo').onclick=async()=>{const ps=$('shPseudo').value.trim();if(ps.length<2){$('shMsg').textContent='Choisis un pseudo (2 caractères minimum).';return;}if(!$('shOk').checked){$('shMsg').textContent='Coche la case pour accepter la publication.';return;}LS.set('exo.pseudo',ps);$('shGo').disabled=true;$('shMsg').textContent='Publication…';
+    const b=S.bls&&S.bls.sdeMax>=9&&S.bls.nTr>=2?S.bls:null,d={pseudo:ps,tic:String(tic),secteur:S.lc.meta.sector,verdict:e.verdict.code,verdict_label:e.verdict.label,t_btjd:e.tCenter,duree_h:e.durationH,profondeur:e.depth,periode_j:b?b.P:null,rayon_jup:e.radiusJup||null,catalogue:noms?(noms.length?'connu':'rien'):'inconnu',catalogue_noms:noms||[],note:$('shNote').value,version:VERSION};
+    try{const r=await comApi({action:'post',data:d,website:$('shWeb').value});const p=Object.assign({id:r.id,date:r.date,empreinte:r.empreinte},d);
+      box.innerHTML='<div class="disc new"><b>🎉 Publié ! Merci '+esc(ps)+'.</b><div>Les autres chasseurs peuvent maintenant vérifier ton signal. Garde ton certificat : il date ta trouvaille.</div><div class="exrow"><button class="btn small primary" id="shCert">🏅 Mon certificat</button><button class="btn small" id="shSee">🌍 Voir dans la communauté</button></div></div>';
+      $('shCert').onclick=()=>certificate(p);$('shSee').onclick=()=>{showTab('community');comLoad(r.id);};}catch(err){$('shGo').disabled=false;$('shMsg').textContent='⚠ '+err.message;}};}
+/* ---------- Pédagogie : mode Simple / Passionné, glossaire, « En clair » ---------- */
+const GL={'courbe de lumière':'Le graphique de la lumière d\'une étoile au fil du temps. Chaque point est une mesure du télescope.','courbe repliée':'On empile tous les passages les uns sur les autres, comme des calques. Le creux devient plus net.','périodogramme':'Le graphique qui teste des milliers de « durées d\'année » possibles. Le plus haut pic est la bonne.','éclipse secondaire':'Quand la planète passe derrière son étoile. Pour une étoile compagne, la baisse est grosse ; pour une planète, minuscule.','transit':'Le passage d\'une planète devant son étoile, vu depuis la Terre. Il cache un tout petit peu de lumière.','TIC':'TESS Input Catalog : le numéro d\'identité de l\'étoile dans le catalogue du télescope TESS.','secteur':'Une zone du ciel que TESS regarde pendant environ 27 jours. Une même étoile peut être revue des années plus tard.','BTJD':'L\'horloge de TESS : nombre de jours depuis une date de référence. Le jour 0 est le 14 décembre 2014.','ppm':'Parties par million. 10 000 ppm = 1 %.','période':'La durée d\'une année de la planète : le temps pour faire un tour de son étoile.','profondeur':'De combien la lumière baisse pendant le passage. Plus la planète est grosse, plus c\'est profond.','creux':'La petite descente dans la courbe de lumière quand quelque chose passe devant l\'étoile.','flux brut':'La lumière mesurée avant les corrections automatiques de la NASA. Sert de contrôle.','bruit':'Les petites variations au hasard des mesures, comme le grésillement d\'une radio.','faux positif':'Un signal qui ressemble à une planète mais n\'en est pas une (souvent deux étoiles).','zone habitable':'La distance où il ne fait ni trop chaud ni trop froid pour de l\'eau liquide.','TOI':'TESS Object of Interest : un candidat planète repéré officiellement par l\'équipe TESS.','CTOI':'Un candidat planète proposé par la communauté (toi !) et non par l\'équipe TESS.','ExoFOP':'Le site de la NASA où les astronomes partagent leurs candidats et leurs observations.','Jupiter':'La plus grosse planète du Système solaire, 11 fois plus large que la Terre.','binaire':'Deux étoiles qui tournent l\'une autour de l\'autre et se cachent tour à tour.','catalogue':'La liste officielle de la NASA des planètes confirmées et des candidats connus.','SPOC':'Le programme de la NASA qui transforme les images de TESS en courbes de lumière propres.','MAST':'L\'archive de la NASA où sont rangées toutes les données de TESS.','magnitude':'L\'éclat d\'une étoile : plus le nombre est petit, plus elle est brillante.'};
+const GLK=Object.keys(GL).sort((a,b)=>b.length-a.length),GLRE=new RegExp('(^|[^\\p{L}])('+GLK.map(k=>k.replace(/[/.]/g,'\\$&')).join('|')+')(?=[^\\p{L}]|$)','iu');
+function glossify(root){if(!root||LS.get('exo.gl','1')!=='1')return;const seen=new Set(),W=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('button,a,textarea,input,select,script,style,.gl,svg,canvas,.chart,pre,code,h1,h2,option,summary,.badge,.chip,.tag,.verdict-big')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),T=[];while(W.nextNode())T.push(W.currentNode);
+  T.forEach(n=>{let s=n.nodeValue,m=GLRE.exec(s);if(!m)return;const key=GLK.find(k=>k.toLowerCase()===m[2].toLowerCase());if(!key||seen.has(key))return;seen.add(key);const i=m.index+m[1].length,sp=document.createElement('span');sp.className='gl';sp.tabIndex=0;sp.dataset.g=key;sp.textContent=s.slice(i,i+m[2].length);const after=n.splitText(i);after.nodeValue=after.nodeValue.slice(m[2].length);after.parentNode.insertBefore(sp,after);});}
+function glTipInit(){const t=document.createElement('div');t.id='glTip';t.setAttribute('role','tooltip');document.body.append(t);const show=el=>{t.innerHTML='<b>'+esc(el.dataset.g)+'</b> '+esc(GL[el.dataset.g]||'');t.classList.add('on');const r=el.getBoundingClientRect(),w=Math.min(300,innerWidth-20);t.style.width=w+'px';t.style.left=Math.max(10,Math.min(innerWidth-w-10,r.left))+'px';const h=t.offsetHeight;t.style.top=(r.top>h+14?r.top-h-8:r.bottom+8)+'px';};const hide=()=>t.classList.remove('on');
+  document.addEventListener('mouseover',ev=>{const g=ev.target.closest&&ev.target.closest('.gl');if(g)show(g);});document.addEventListener('mouseout',ev=>{if(ev.target.closest&&ev.target.closest('.gl'))hide();});document.addEventListener('focusin',ev=>{if(ev.target.classList&&ev.target.classList.contains('gl'))show(ev.target);});document.addEventListener('focusout',hide);
+  document.addEventListener('click',ev=>{const g=ev.target.closest&&ev.target.closest('.gl');if(g){show(g);}else hide();});addEventListener('scroll',hide,true);}
+function levelSet(l){document.documentElement.dataset.level=l;LS.set('exo.level',l);const b=$('btnLevel');if(b)b.innerHTML=l==='pro'?'🔬 Mode Passionné':'🎈 Mode Simple';}
+const SIMPLE={planete:'Quelque chose de la taille d\'une planète est passé devant cette étoile, et tous les contrôles disent que ça vient bien d\'elle.',transit:'On voit une vraie petite ombre, mais il manque des preuves pour affirmer que c\'est une planète.',baisse:'La lumière a baissé, mais ça peut venir d\'autre chose : bruit, petit défaut du télescope.',variation:'L\'étoile change d\'éclat toute seule, comme une bougie qui vacille : ce n\'est pas une ombre de planète.',insuffisant:'Il n\'y a pas assez de mesures autour de ce moment pour juger.',artefact:'C\'est sans doute un défaut de mesure du télescope, pas une ombre.',fauxpos:'L\'objet qui passe est trop gros pour une planète : sûrement une autre étoile.'};
+function durLike(h){return h<1?'un épisode de série':h<2.5?'un film au cinéma':h<4?'un trajet Paris-Marseille en TGV':h<9?'une journée de travail':'plus d\'une demi-journée';}
+function sizeSvg(re){const R=[['Terre',1,'#5ea8ff'],['Neptune',3.9,'#6fd3ff'],['Jupiter',11.2,'#ffb86b']],mx=Math.max(11.2,re),k=46/mx;let x=8;const items=R.concat([['Ton objet',re,'#a78bfa']]).sort((a,b)=>a[1]-b[1]);
+  return'<svg viewBox="0 0 330 120" class="sizes" role="img" aria-label="Comparaison de taille">'+items.map(it=>{const r=Math.max(2,it[1]*k),cx=x+r;x+=2*r+18;return'<circle cx="'+cx+'" cy="62" r="'+r+'" fill="'+it[2]+'"'+(it[0]==='Ton objet'?' stroke="#fff" stroke-width="2"':'')+'/><text x="'+cx+'" y="116" text-anchor="middle" font-size="11" fill="currentColor">'+it[0]+'</text>';}).join('')+'</svg>';}
+function enClair(e){const re=e.radiusEarth,N=e.depth>0?Math.round(1/e.depth):null;
+  return'<div class="disc clair x-simple"><b>🗣 En clair</b><div style="margin-top:4px">'+(SIMPLE[e.verdict.code]||'')+'</div><ul class="alerts">'
+    +(N?'<li>💡 La lumière a baissé de <b>'+pct(e.depth)+'</b> : comme si on éteignait <b>1 ampoule sur '+N.toLocaleString('fr-FR')+'</b>.</li>':'')
+    +'<li>⏱ Le passage a duré <b>'+durTxt(e.durationH)+'</b>, à peu près '+durLike(e.durationH)+'.</li>'
+    +(re?'<li>📏 L\'objet qui passe ferait environ <b>'+(re<1.5?'la taille de la Terre':re<2.5?nf(re,1)+' fois la Terre (une « super-Terre »)':re<6?nf(re,1)+' fois la Terre, comme Neptune':re<15?nf(re/11.2,1)+' fois Jupiter, une géante gazeuse':nf(re/11.2,1)+' fois Jupiter : trop gros pour une planète')+'</b>.</li>':'')+'</ul>'+(re?sizeSvg(re):'')+'</div>';}
+function blsClair(){const b=S.bls;if(!b||!(b.sdeMax>=9&&b.nTr>=2))return'';const h=b.P*24;
+  return'<div class="disc clair x-simple"><b>🗣 En clair</b><div>Cet objet fait le tour de son étoile en <b>'+(h<48?nf(h,1)+' heures':nf(b.P,1)+' jours')+'</b> : une année là-bas dure '+(b.P<1?'<b>moins d\'une de nos journées</b> !':b.P<88?'beaucoup moins que celle de Mercure (88 jours).':'plus longtemps que celle de Mercure.')+' Il est donc '+(b.P<10?'tout près de son étoile, et sûrement brûlant.':'à bonne distance de son étoile.')+'</div><div class="note">Les deux tests du bas vérifient que ce n\'est pas un couple d\'étoiles qui se cachent l\'une l\'autre.</div></div>';}
+/* ---------- Habillage : panneau de détail, période, multi-secteurs ---------- */
+{const _sel=select;select=function(e,n){_sel(e,n);try{const d=$('detail');if(!d||!S.lc||e.kind!==2)return;d.insertAdjacentHTML('afterbegin','');const w=$('dWhy');if(w)w.insertAdjacentHTML('afterend',enClair(e));
+   const real=S.lc.meta.tic&&!S.lc.simulated,x=document.createElement('div');x.className='act42';
+   x.innerHTML=(real?'<button class="btn small primary" data-k="share">🌍 Partager à la communauté</button><button class="btn small" data-k="obs">🔭 Observer depuis chez moi</button><button class="btn small" data-k="ctoi">📤 Dépôt officiel ExoFOP</button>':'')+'<button class="btn small" data-k="lvl">'+(document.documentElement.dataset.level==='pro'?'🎈 Passer en mode Simple':'🔬 Passer en mode Passionné')+'</button>';
+   d.append(x);const pane=document.createElement('div');pane.id='pane42';d.append(pane);
+   x.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='share')sharePanel(e,pane);else if(k==='obs'){pane.innerHTML='<div id="obsBox"></div>';obsPanel($('obsBox'));}else if(k==='ctoi')ctoiPanel(e,pane);else{levelSet(document.documentElement.dataset.level==='pro'?'simple':'pro');select(e,true);}pane.scrollIntoView({behavior:'smooth',block:'nearest'});});
+   glossify(d);}catch(x){console.warn(x);}};
+ const _bu=blsUI;blsUI=async function(){await _bu();try{const o=$('blsOut');if(!o||!S.bls)return;const b=S.bls,good=b.sdeMax>=9&&b.nTr>=2;
+   o.insertAdjacentHTML('afterbegin',blsClair());if(good){o.insertAdjacentHTML('beforeend','<div class="note x-pro" style="margin-top:8px">Détails : pic SDE '+nf(b.sdeMax,1)+' · époque BJD '+(b.tc+2457000).toFixed(4)+' · durée '+nf(b.dur*24,2)+' h · S/B '+nf(b.snr,1)+' · pairs/impairs '+(b.oeSig==null?'n/d':nf(b.oeSig,1)+' σ')+' · mi-tour '+(b.dSec==null?'n/d':nf(b.dSec*1e6,0)+' ppm ('+nf(b.secSig,1)+' σ)')+'</div><div class="exrow"><button class="btn small" id="blsObs">🔭 Quand l\'observer depuis chez moi ?</button></div><div id="obsBox2"></div>');$('blsObs').onclick=()=>obsPanel($('obsBox2'));}glossify(o);}catch(x){}};
+ const _rs=renderScan;renderScan=function(){_rs();try{glossify($('scanOut'));}catch(x){}};
+ const _rm=renderMulti;renderMulti=function(){_rm.apply(null,arguments);try{glossify($('msBox'));}catch(x){}};}
+function exo42Bind(){glTipInit();levelSet(LS.get('exo.level','simple'));$('btnLevel').onclick=()=>{levelSet(document.documentElement.dataset.level==='pro'?'simple':'pro');if(S.sel)select(S.sel.e,true);toast(document.documentElement.dataset.level==='pro'?'🔬 Mode Passionné : toutes les valeurs techniques sont affichées.':'🎈 Mode Simple : explications en clair, sans jargon.');};
+  $('exToi').onclick=toiHunt;$('comRefresh').onclick=()=>comLoad();
+  document.querySelectorAll('#comFilter button').forEach(b=>b.onclick=()=>{COM.filter=b.dataset.f;document.querySelectorAll('#comFilter button').forEach(x=>x.classList.toggle('on',x===b));comRender();});
+  const gl=$('glList');if(gl)gl.innerHTML=Object.keys(GL).sort((a,b)=>a.localeCompare(b,'fr')).map(k=>'<dt>'+esc(k)+'</dt><dd>'+esc(GL[k])+'</dd>').join('');
+  const nb=document.querySelector('nav button[data-tab=community]');if(nb)nb.addEventListener('click',()=>comLoad());glossify($('chartHelp'));}
+
+{const _gh=goHome;goHome=function(){_gh();try{urlSync(null);}catch(e){}};}
+
 exInit();
 $('btnHome').onclick=goHome;pvBind();$('btnLogo').onclick=goHome;$('qHome').onclick=goHome;
 $('qRescan').onclick=()=>{if(S.lc&&!S.busy){S.scan=null;S.sel=null;$('detail').innerHTML='<div class="empty">Nouveau scan en cours…</div>';drawMain(true);scan();}};
-$('qNew').onclick=()=>{showTab('hunt');newNasa();};exo41Bind();
+$('qNew').onclick=()=>{showTab('hunt');newNasa();};exo41Bind();exo42Bind();
 $('qSector').onclick=()=>{const t=S.lc&&S.lc.meta.tic;if(t){$('exQ').value=t;exSearch(t);showTab('archive');}};
 $('qImport').onclick=()=>$('file').click();
 $('btnCurl').onclick=curlTest;skyAnim();
