@@ -5871,7 +5871,7 @@ function shareUrl(){const lc=S.lc;if(!lc||!lc.meta.tic)return null;const base=/^
 async function copyTxt(t,ok){try{await navigator.clipboard.writeText(t);toast(ok||'Copié ✓');}catch(e){prompt('Copie ce texte :',t);}}
 async function deepLink(){const q=new URLSearchParams(location.search),tic=(q.get('tic')||'').replace(/\D/g,''),sec=q.get('secteur')||q.get('sector');if(!tic)return;
   if(!NET.ok()){toast('Lien vers TIC '+tic+' : connexion à la NASA indisponible ici.',true);return;}
-  showTab('archive');$('exQ').value=tic;await exSearch(tic);if(sec&&S.exTic===tic&&S.exRows){const row=S.exRows.find(r=>String(r.sequence_number)===String(sec));if(row){await exLoad(row);if(S.lc&&String(S.lc.meta.tic)===tic){showTab('hunt');await scan();}}}}
+  showTab('archive');$('exQ').value=tic;for(let k=0;k<3&&S.exTic!==tic;k++){if(k){exMsg('La NASA tarde à répondre, nouvel essai ('+(k+1)+'/3)…');await new Promise(r=>setTimeout(r,2500*k));}await exSearch(tic);}if(sec&&S.exTic===tic&&S.exRows){const row=S.exRows.find(r=>String(r.sequence_number)===String(sec));if(row){for(let k=0;k<3&&!(S.lc&&String(S.lc.meta.tic)===tic);k++){if(k)await new Promise(r=>setTimeout(r,2500*k));await exLoad(row);}if(S.lc&&String(S.lc.meta.tic)===tic){showTab('hunt');await scan();}}}}
 /* Après le scan : quoi faire ensuite */
 function nextBox(){const sc=S.scan;if(!sc||!S.lc)return'';const best=sc.events.slice().sort((a,b)=>PRIO[a.verdict.code]-PRIO[b.verdict.code])[0],real=!S.lc.simulated&&S.lc.meta.tic;let t,L;
   if(!best){t='Rien de net ici.';L=['Change d\'étoile (🎲 ou touche N).','Ou regarde un autre secteur de la même étoile : 27 nouveaux jours de mesures.'];}
