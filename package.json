@@ -1,6 +1,6 @@
 {
   "name": "exoscan",
-  "version": "4.7.0",
+  "version": "4.7.1",
   "private": true,
   "description": "Exoscan : chasseur de planètes dans les courbes de lumière TESS (NASA)",
   "type": "module",
