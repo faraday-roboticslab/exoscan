@@ -403,7 +403,7 @@ html:not([data-level=pro]) #candTable th:nth-child(n+6),html:not([data-level=pro
       <div id="curlOut" class="note" style="margin-bottom:8px"></div>
       <div class="note">Un clic télécharge une vraie courbe de lumière TESS depuis l'archive officielle (MAST) et la charge ici. C'est le seul moment où l'outil va sur Internet.</div>
       <div class="exrow"><div class="seg" id="exSrc" role="group" aria-label="Mission"><button data-src="TESS" class="on" title="2018 à aujourd'hui, presque tout le ciel">🛰 TESS</button><button data-src="Kepler" title="2009 à 2013, plus de 2 600 planètes découvertes">🔭 Kepler</button><button data-src="K2" title="2014 à 2018, le long de l'écliptique">🌀 K2</button></div></div>
-      <div class="exrow"><input id="exQ" list="starNames" placeholder="Numéro TIC ou nom d'étoile (ex. Alpha du Centaure, Pi Mensae, 261136679)" aria-label="Étoile à chercher"><datalist id="starNames"></datalist><button class="btn primary" id="exGo">Chercher</button><button class="btn amber" id="exRnd">🎲 Étoile surprise</button><button class="btn amber" id="exHunt">🔁 Chasse auto : 5 étoiles</button><button class="btn primary" id="exKoi" title="Un candidat Kepler que personne n'a jamais confirmé">🎯 Candidat Kepler</button><button class="btn primary" id="exToi" title="Un candidat officiel TESS que personne n'a encore confirmé">🎯 Candidat TESS</button></div>
+      <div class="exrow"><input id="exQ" list="starNames" placeholder="Numéro TIC ou nom d'étoile (ex. Alpha du Centaure, Pi Mensae, 261136679)" aria-label="Étoile à chercher"><datalist id="starNames"></datalist><button class="btn primary" id="exGo">Chercher</button><button class="btn amber" id="exRnd">🎲 Étoile surprise</button><button class="btn amber" id="exHunt">🔁 Chasse auto : 5 étoiles</button></div>
       <div class="exrow" id="exPicks"><span class="note">Exemples TESS :</span></div>
       <div class="exrow" id="exPicksK"><span class="note">Exemples Kepler et K2 :</span></div>
       <div id="exFact"></div>
@@ -6179,7 +6179,7 @@ function blsClair(){const b=S.bls;if(!b||!(b.sdeMax>=9&&b.nTr>=2))return'';const
  const _rs=renderScan;renderScan=function(){_rs();try{glossify($('scanOut'));}catch(x){}};
  const _rm=renderMulti;renderMulti=function(){_rm.apply(null,arguments);try{glossify($('msBox'));}catch(x){}};}
 function exo42Bind(){glTipInit();levelSet(LS.get('exo.level','simple'));$('btnLevel').onclick=()=>{levelSet(document.documentElement.dataset.level==='pro'?'simple':'pro');if(S.sel)select(S.sel.e,true);toast(document.documentElement.dataset.level==='pro'?'🔬 Mode Passionné : toutes les valeurs techniques sont affichées.':'🎈 Mode Simple : explications en clair, sans jargon.');};
-  $('exToi').onclick=toiHunt;$('comRefresh').onclick=()=>comLoad();
+  $('comRefresh').onclick=()=>comLoad();
   document.querySelectorAll('#comFilter button').forEach(b=>b.onclick=()=>{COM.filter=b.dataset.f;document.querySelectorAll('#comFilter button').forEach(x=>x.classList.toggle('on',x===b));comRender();});
   const gl=$('glList');if(gl)gl.innerHTML=Object.keys(GL).sort((a,b)=>a.localeCompare(b,'fr')).map(k=>'<dt>'+esc(k)+'</dt><dd>'+esc(GL[k])+'</dd>').join('');
   const nb=document.querySelector('nav button[data-tab=community]');if(nb)nb.addEventListener('click',()=>comLoad());glossify($('chartHelp'));}
@@ -6229,8 +6229,8 @@ const normName=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerC
 function famous(q){const n=normName(q);const k=FAMOUS[n]?n:ALIAS[n];return k?Object.assign({key:k},FAMOUS[k]):null;}
 function factCard(fm,name){const b=$('exFact');if(!b)return;if(!fm||!fm.f){b.innerHTML='';return;}b.innerHTML='<div class="disc clair"><b>⭐ '+esc(name)+'</b><div>'+esc(fm.f)+'</div></div>';}
 /* Source de données (TESS, Kepler, K2) */
-S.src=LS.get('exo.src','TESS');
-function srcSet(m){S.src=m;LS.set('exo.src',m);document.querySelectorAll('#exSrc button').forEach(b=>b.classList.toggle('on',b.dataset.src===m));const q=$('exQ');if(q)q.placeholder=m==='Kepler'?'Kepler-186, KIC 8462852, étoile de Tabby…':m==='K2'?'K2-18, TRAPPIST-1, EPIC 201367065…':'Numéro TIC ou nom d\'étoile (ex. Alpha du Centaure, Pi Mensae, 261136679)';}
+S.src='TESS';
+function srcSet(m){S.src=m;document.querySelectorAll('#exSrc button').forEach(b=>b.classList.toggle('on',b.dataset.src===m));const q=$('exQ');if(q)q.placeholder=m==='Kepler'?'Kepler-186, KIC 8462852, étoile de Tabby…':m==='K2'?'K2-18, TRAPPIST-1, EPIC 201367065…':'Numéro TIC ou nom d\'étoile (ex. Alpha du Centaure, Pi Mensae, 261136679)';}
 /* Recherche Kepler / K2 */
 async function kId(q,m){q=String(q).trim();const num=/(\d{5,})/.exec(q);if(num&&/^(kic|epic|kplr|ktwo)?[\s:#-]*\d{5,}$/i.test(q))return num[1];
   const A=x=>Array.isArray(x)?x:[];
@@ -6267,12 +6267,12 @@ async function kSearch(q,m){if(S.exBusy)return;exBusy(true);$('exRes').innerHTML
       candidats_tess:U.filter(x=>x.disposition!=='CONFIRMED').map(x=>({toi:x.pl_name,label:x.pl_name,tfopwg_disp:x.disposition,pl_orbper:x.pl_orbper,pl_tranmid:x.pl_tranmid,pl_trandurh:x.pl_trandur}))};}
   return _cat(key);};}
 /* Candidat Kepler jamais confirmé, tiré au hasard */
-async function koiHunt(){if(S.exBusy||S.busy)return;srcSet('Kepler');exMsg('Chargement des candidats Kepler jamais confirmés…');let L;
+async function koiHunt(){if(S.exBusy||S.busy)return;srcSet('Kepler');exMsg('Tirage d\'une étoile Kepler au hasard…');let L;
   try{L=JSON.parse(await NET.text(TAPQ+encodeURIComponent("select kepid,kepoi_name,koi_period,koi_depth,koi_duration from cumulative where koi_disposition='CANDIDATE'")));}catch(err){exMsg(NET.why(err),true);return;}
   L=(Array.isArray(L)?L:[]).filter(x=>x.kepid&&x.koi_period>0.5&&x.koi_period<40&&x.koi_depth>500);if(!L.length){exMsg('Liste vide.',true);return;}const c=L[Math.floor(Math.random()*L.length)];
-  toast('🎯 '+c.kepoi_name+' : candidat Kepler jamais confirmé, période attendue '+nf(c.koi_period,2)+' j.');showTab('archive');$('exQ').value='KIC '+c.kepid;await exSearch('KIC '+c.kepid);
+  toast('🎲 Étoile Kepler tirée au hasard : KIC '+c.kepid+'.');showTab('archive');$('exQ').value='KIC '+c.kepid;await exSearch('KIC '+c.kepid);
   if(S.exRows&&S.exRows.length){const r=S.exRows[Math.floor(Math.random()*S.exRows.length)];await exLoad(r);await waitScan();
-    exMsg('🎯 '+c.kepoi_name+' (KIC '+c.kepid+') : candidat Kepler jamais confirmé. Période attendue '+nf(c.koi_period,3)+' j, creux attendu '+nf(c.koi_depth,0)+' ppm, durée '+nf(c.koi_duration,1)+' h. Lance « Chercher une période » pour vérifier.');}}
+    exMsg('🎲 KIC '+c.kepid+' : la NASA soupçonne une planète autour de cette étoile sans l\'avoir jamais confirmée. À toi de voir ce que tu trouves !');}}
 async function waitScan(ms){const t0=Date.now();await sleep(150);while(Date.now()-t0<(ms||150000)&&(S.busy||S.exBusy||(S.lc&&!S.scan)))await sleep(300);}
 /* Ouvrir une étoile (TESS, Kepler ou K2) et un pan de données */
 openStar=async function(id,sec,quiet){id=String(id).trim();id=/^(KIC|EPIC)\s*\d+$/i.test(id)?id.toUpperCase().replace(/\s+/,' '):id.replace(/\D/g,'');if(!NET.ok()){toast('Connexion à la NASA indisponible ici.',true);return false;}
@@ -6328,7 +6328,7 @@ function busyInit(){const bar=document.createElement('div');bar.id='busyBar';con
 function exo43Bind(){srcSet(S.src);document.querySelectorAll('#exSrc button').forEach(b=>b.onclick=()=>srcSet(b.dataset.src));
   [['Kepler-10','Kepler'],['Kepler-186','Kepler'],['Kepler-452','Kepler'],['Kepler-16','Kepler'],['Étoile de Tabby','Kepler'],['K2-18','K2'],['TRAPPIST-1','K2']].forEach(p=>{const b=document.createElement('button');b.className='btn small';b.textContent=p[0];b.onclick=()=>{srcSet(p[1]);$('exQ').value=p[0];exSearch(p[0]);};$('exPicksK').append(b);});
   const dl=$('starNames');if(dl)dl.innerHTML=Object.keys(FAMOUS).map(k=>'<option value="'+esc(k.replace(/(^|[\s-])\S/g,x=>x.toUpperCase()).replace('Etoile','Étoile').replace('Pegase','Pégase').replace('Vega','Véga').replace('Betelgeuse','Bételgeuse'))+'">').join('');
-  $('exKoi').onclick=koiHunt;chatInit();busyInit();}
+  {const r=$('exRnd');const old=r.onclick;r.onclick=()=>S.src==='TESS'?old():koiHunt();}chatInit();busyInit();}
 
 exInit();
 $('btnHome').onclick=goHome;pvBind();$('btnLogo').onclick=goHome;$('qHome').onclick=goHome;
